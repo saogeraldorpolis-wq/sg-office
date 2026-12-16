@@ -153,12 +153,18 @@
   .btn.ghost { background:#fff; color:#0f4c81; border:1.5px solid #0f4c81; }
   .btn.big { padding:12px 28px; font-size:14px; }
 
+  .print-header { display:none; }
   @media print {
-    .sidebar,.navbtns,.presets-tip { display:none!important; }
+    .sidebar,.navbtns { display:none!important; }
+    .step { display:none!important; }
+    #step5 { display:block!important; }
+    .print-header { display:block!important; background:#0d1b2a; color:#fff; padding:18px 24px; border-radius:8px; margin-bottom:16px; }
+    .print-header h1 { font-size:18px; margin-bottom:4px; }
+    .print-header p { font-size:11px; color:#9fb8cd; }
     .main { max-width:100%; padding:0; }
-    .step { display:block!important; }
-    body { display:block; }
-    .card,.day,table.rules { break-inside:avoid; }
+    body { display:block; background:#fff; }
+    .step-head { display:none; }
+    .card,.day,table.rules,table.scale { break-inside:avoid; }
   }
   @media (max-width:960px){
     body { flex-direction:column; }
@@ -374,6 +380,10 @@
     <div class="k">Passo 5 de 5</div>
     <h2>Resultado — a escala pode ser executada?</h2>
     <p>Cada linha abaixo é uma regra real verificada sobre o seu desenho. <b>✗ vermelho = inviável</b> (viola a lei); <b>⚠ amarelo = ressalva</b> (executável, mas exige documento/atenção); <b>✓ verde = ok</b>.</p>
+  </div>
+  <div class="print-header">
+    <h1>Relatório de Validação — Escala 5×2 (EC 141/2026)</h1>
+    <p>SG Office · emitido em <span id="print-date">—</span> · ciclo de 4 semanas (seg–dom) · bases: EC 141/2026 · Decreto 13.173/2026 · Portarias MTE 2.041/2.141/2.184 · STF ADIs 8041/8042 · CLT/Lei 605</p>
   </div>
   <div class="verdict" id="verdict" style="display:none"></div>
   <div class="stats" id="stats"></div>
@@ -780,7 +790,10 @@ function validate(){
   else if(warns){ v.className='verdict warn'; v.innerHTML=`<b>⚠ EXECUTÁVEL COM RESSALVAS</b><br>Nenhuma violação direta, mas ${warns} ponto(s) exige(m) atenção documental ou operacional.`; sv.className='side-verdict warn'; sv.textContent=`⚠ RESSALVAS (${warns})`; }
   else { v.className='verdict ok'; v.innerHTML=`<b>✓ ESCALA CONFORME — pode ser executada</b><br>Todos os ${results.length} critérios verificados foram atendidos.`; sv.className='side-verdict ok'; sv.textContent='✓ CONFORME'; }
 
+  document.getElementById('print-date').textContent=new Date().toLocaleString('pt-BR');
+  const workDays=days.filter(d=>d.type==='work').length;
   document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="v">${workDays}</div><div class="l">Dias trabalhados</div></div>
     <div class="stat"><div class="v">${fmtH(totalClock)}</div><div class="l">Horas-relógio/ciclo</div></div>
     <div class="stat"><div class="v">${fmtH(totalLegal)}</div><div class="l">Horas legais/ciclo</div></div>
     <div class="stat"><div class="v">${fmtH(avgLegal)}</div><div class="l">Média semanal (teto ${P.fase}h)</div></div>
