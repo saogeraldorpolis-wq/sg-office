@@ -658,16 +658,15 @@ function validate(){
     results.push({st:'err',rule:'Jornada diária — base',msg:'A jornada de 8h24 prevista na decisão do STF é transitória (até 15/12/2027). Na fase de 40h, o limite normal volta a ser 8h/dia sem negociação coletiva.',legal:'STF ADIs 8041/8042; CF art. 7º XIII'});
 
   const dayIssues=[];
+  const extraDays=[];
   calc.forEach((c,i)=>{
     if(!c) return;
     const over=c.legal-dailyNorm;
     if(P.base==='12x36'){
       if(c.legal>720) dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): plantão excede 12h — ${fmtH(c.legal)}`);
     } else {
-      if(over>0){ totalExtras+=over;
-        if(over>120) dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — extrapola o limite de ${baseLabel} e as 2h extras diárias`);
-        else if(P.base==='none') dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — acima de 8h/dia sem base de compensação (vira hora extra)`);
-        else dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — acima do limite pactuado de ${baseLabel} (hora extra)`);
+      if(over>0){ totalExtras+=over; extraDays.push({d:i+1,wd:WEEKDAYS[i%7],over});
+        if(over>120) dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — extrapola ${baseLabel} e o teto de 2h extras/dia (ilegal)`);
       }
       if(c.clock>360 && c.interval<60) dayIssues.push(`Dia ${i+1}: jornada >6h exige intervalo mínimo de 1h (informado ${c.interval}min)`);
       if(c.clock>240 && c.clock<=360 && c.interval<15) dayIssues.push(`Dia ${i+1}: jornada >4h exige intervalo mínimo de 15min`);
@@ -676,10 +675,10 @@ function validate(){
   if(dayIssues.length)
     results.push({st:'err',rule:'Jornada diária / intervalos',msg:dayIssues.slice(0,6).join('<br>')+(dayIssues.length>6?`<br>…e mais ${dayIssues.length-6} dia(s)`:''),legal:'CF art. 7º XIII/XIV; CLT 59, 71; Decreto 13.173 art. 2º'});
   else
-    results.push({st:'ok',rule:'Jornada diária / intervalos',msg:`Todos os dias dentro de ${baseLabel}, com intervalos adequados.`,legal:'CF art. 7º XIII; CLT 71'});
+    results.push({st:'ok',rule:'Jornada diária / intervalos',msg:`Todos os dias dentro de ${baseLabel} + teto de 2h extras/dia, com intervalos adequados.`,legal:'CF art. 7º XIII; CLT 59, 71'});
 
   if(totalExtras>0 && P.base!=='12x36')
-    results.push({st:'warn',rule:'Horas extras',msg:`A escala gera ${fmtH(totalExtras)} extras no ciclo (adicional ≥50% + reflexo no RSR). Confirme se é intencional — idealmente a jornada normal deveria cobrir o desenho.`,legal:'CLT 59; CF art. 7º XVI'});
+    results.push({st:'warn',rule:'Possível hora extra',msg:`A escala gera <b>${fmtH(totalExtras)} extras no ciclo</b> — ${extraDays.slice(0,6).map(x=>`D${x.d} (${x.wd}) +${fmtH(x.over)}`).join(' · ')}${extraDays.length>6?` …e mais ${extraDays.length-6} dia(s)`:''}. Permitido até <b>2h/dia</b>, pago com adicional ≥50% + reflexo no RSR — sendo habitual, o recomendado é incorporar à jornada via CCT/ACT ou termo aditivo, não viver de extra.`,legal:'CLT 59; CF art. 7º XVI'});
 
   if(P.insalubre){
     const okBase = P.base==='12x36'||P.base==='cct';
@@ -755,8 +754,10 @@ function validate(){
   if(rest24.length)
     results.push({st:'warn',rule:'Repouso de 24h consecutivas',msg:rest24.slice(0,4).join('<br>')+'<br>Em turnos noturnos, o repouso começa no fim do plantão — verifique se o dia seguinte também está livre.',legal:'CF art. 7º XV; Port. 2.041 art. 4º'});
 
-  const wkLegal=weeks.map(([a,b])=>calc.slice(a,b).reduce((s,c)=>s+(c?c.legal:0),0));
-  const avgLegal=totalLegal/4;
+  // teto semanal compara a JORNADA NORMAL (horas extras são acima dela, até 2h/dia)
+  const normOf=c=>c?Math.min(c.legal,dailyNorm):0;
+  const wkLegal=weeks.map(([a,b])=>calc.slice(a,b).reduce((s,c)=>s+normOf(c),0));
+  const avgLegal=wkLegal.reduce((s,v)=>s+v,0)/4;
   const wkOver=wkLegal.map((v,i)=>v>LIM?i+1:0).filter(Boolean);
   if(avgLegal>LIM)
     results.push({st:'err',rule:'Limite semanal',msg:`Média de ${fmtH(avgLegal)}/semana — acima do teto de ${P.fase}h. Semanas: ${wkLegal.map((v,i)=>`S${i+1}=${fmtH(v)}`).join(' · ')}`,legal:'EC 141 art. 6º; Port. 2.041 art. 3º'});
@@ -853,10 +854,11 @@ function validate(){
   weeks.forEach(([a,b],w)=>{
     const ds=days.slice(a,b), cs=calc.slice(a,b);
     const legal=cs.reduce((s,c)=>s+(c?c.legal:0),0);
+    const norm=cs.reduce((s,c)=>s+normOf(c),0);
     const night=cs.reduce((s,c)=>s+(c?c.nightWork:0),0);
-    const overW=legal>LIM;
+    const overW=norm>LIM;
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td><b>S${w+1}</b></td><td class="st ${overW?'err':'ok'}">${fmtH(legal)}${overW?' ⚠':''}</td><td>${night?fmtH(night):'—'}</td><td>${ds[6].type==='rest'?'✓':'—'}</td>`;
+    tr.innerHTML=`<td><b>S${w+1}</b></td><td class="st ${overW?'err':'ok'}">${fmtH(legal)}${legal>norm?` <small>(+${fmtH(legal-norm)} extra)</small>`:''}${overW?' ⚠':''}</td><td>${night?fmtH(night):'—'}</td><td>${ds[6].type==='rest'?'✓':'—'}</td>`;
     wt.appendChild(tr);
   });
   const tr=document.createElement('tr');
