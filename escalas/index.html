@@ -98,6 +98,11 @@
   .exp.mid { background:#fdf3e3; color:#7a4d00; }
 
   /* grade */
+  .bulk { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; color:#444; background:#f4f6f9; border:1px solid #d8dee7; border-radius:8px; padding:8px 12px; margin-bottom:10px; }
+  .bulk label { display:flex; align-items:center; gap:5px; font-weight:600; }
+  .bulk input[type=time] { padding:4px 6px; border:1.5px solid #c9d2dd; border-radius:5px; font-size:12px; font-family:inherit; }
+  .bulk input[type=number] { width:56px; padding:4px 6px; border:1.5px solid #c9d2dd; border-radius:5px; font-size:12px; font-family:inherit; }
+  .bulk .btn, .bulk .btn.ghost { padding:6px 14px; font-size:11.5px; }
   .legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; font-size:11.5px; color:#555; }
   .legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
   .grid-head { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:8px; }
@@ -366,6 +371,14 @@
   </div>
 
   <div class="card">
+    <div class="bulk">
+      <span><b>Horário padrão:</b></span>
+      <label>Ent. <input type="time" id="bulk-in" value="08:00"></label>
+      <label>Saí. <input type="time" id="bulk-out" value="17:00"></label>
+      <label>Int. <input type="number" id="bulk-iv" value="60" min="0" max="240" step="5"> min</label>
+      <button class="btn" onclick="bulkApply('work')">Aplicar a todos os dias trabalhados</button>
+      <button class="btn ghost" onclick="bulkApply('segsex')">Marcar seg–sex com esse horário</button>
+    </div>
     <div class="legend">
       <span><span class="sw" style="background:#14679e"></span>Trabalha</span>
       <span><span class="sw" style="background:#2e9e5b"></span>Repouso (24h)</span>
@@ -550,6 +563,16 @@ function renderScaleTable(elId){
 }
 function refresh(){ renderGrid(); }
 function clearAll(){ resetDays(); renderGrid(); document.getElementById('verdict').style.display='none'; }
+function bulkApply(mode){
+  const i=document.getElementById('bulk-in').value||'08:00';
+  const o=document.getElementById('bulk-out').value||'17:00';
+  const v=+document.getElementById('bulk-iv').value||0;
+  days.forEach((d,idx)=>{
+    if(mode==='work' && d.type==='work'){ d.in=i; d.out=o; d.interval=v; }
+    else if(mode==='segsex' && idx%7<5){ days[idx]={type:'work',in:i,out:o,interval:v}; }
+  });
+  renderGrid();
+}
 
 /* ================= PRESETS ================= */
 function fillWork(indices, eIn, eOut, iv){
