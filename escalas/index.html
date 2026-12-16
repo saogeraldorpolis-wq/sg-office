@@ -133,6 +133,16 @@
   table.rules th { background:#1a2332; color:#fff; text-align:left; padding:8px 10px; font-size:12px; }
   table.rules td { border:1px solid #d8dee7; padding:7px 10px; vertical-align:top; }
   table.rules tr:nth-child(even) td { background:#f7f9fc; }
+  table.scale { width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed; }
+  table.scale th { background:#0f4c81; color:#fff; padding:6px 4px; font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  table.scale th.wk { background:#0d1b2a; width:56px; }
+  table.scale td { border:1px solid #d8dee7; text-align:center; padding:5px 3px; }
+  table.scale td.wk { background:#f4f6f9; font-weight:700; font-size:11px; color:#555; }
+  table.scale td.w { background:#eaf3fb; color:#0f4c81; font-weight:600; }
+  table.scale td.r { background:#e9f6ee; color:#1c6b3a; }
+  table.scale td.f { background:#fdf3e3; color:#7a4d00; }
+  table.scale td .lg { display:block; font-size:10px; font-weight:400; color:#5b7ba0; }
+  .subt { font-size:14px; color:#0f4c81; margin:20px 0 8px; }
   .st { font-weight:700; white-space:nowrap; }
   .st.ok { color:#1c6b3a; } .st.warn { color:#a06200; } .st.err { color:#b12e2e; }
   .legal { color:#777; font-size:11px; }
@@ -344,6 +354,8 @@
       <div>Segunda</div><div>Terça</div><div>Quarta</div><div>Quinta</div><div>Sexta</div><div>Sábado</div><div class="sun">Domingo</div>
     </div>
     <div class="grid" id="grid"></div>
+    <h3 class="subt">📋 Visão resumida da escala</h3>
+    <div id="scaleTable4"></div>
     <div class="navbtns" style="margin-top:14px">
       <button class="btn ghost" onclick="clearAll()">Limpar (tudo repouso)</button>
       <button class="btn big" onclick="validate()">Validar minha escala ▸</button>
@@ -365,6 +377,14 @@
   </div>
   <div class="verdict" id="verdict" style="display:none"></div>
   <div class="stats" id="stats"></div>
+  <div class="card">
+    <h3>📋 Escala em tabela</h3>
+    <div id="scaleTable5"></div>
+    <h3 class="subt">Resumo por semana</h3>
+    <table class="rules" id="weekTable">
+      <tr><th>Semana</th><th>Dias trab.</th><th>Repousos</th><th>Feriados</th><th>Horas legais</th><th>Noturnas</th><th>Domingo c/ repouso</th></tr>
+    </table>
+  </div>
   <div class="card">
     <table class="rules" id="rules">
       <tr><th style="width:70px">Status</th><th style="width:200px">Regra verificada</th><th>Detalhe</th><th style="width:150px">Base legal</th></tr>
@@ -475,10 +495,31 @@ function renderGrid(){
     g.appendChild(card);
   });
   updateSide();
+  renderScaleTable('scaleTable4');
 }
 function cycle(i){
   days[i].type = days[i].type==='work' ? 'rest' : days[i].type==='rest' ? 'feriado' : 'work';
   renderGrid();
+}
+
+/* Tabela resumida: semanas × dias, formato de quadro de escala */
+const WD_FULL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+function renderScaleTable(elId){
+  const el=document.getElementById(elId); if(!el) return;
+  let html='<table class="scale"><tr><th class="wk">Sem.</th>'+WD_FULL.map(d=>`<th>${d}</th>`).join('')+'</tr>';
+  for(let w=0;w<4;w++){
+    html+=`<tr><td class="wk">S${w+1}</td>`;
+    for(let k=0;k<7;k++){
+      const i=w*7+k, d=days[i];
+      if(d.type==='work'){
+        const c=dayCalc(d);
+        html+=`<td class="w">${d.in}–${d.out}<span class="lg">${fmtH(c.legal)} legal${c.nightWork>0?' 🌙':''}${c.e>1440?' +1d':''}</span></td>`;
+      } else if(d.type==='rest') html+='<td class="r">Repouso</td>';
+      else html+='<td class="f">Feriado</td>';
+    }
+    html+='</tr>';
+  }
+  el.innerHTML=html+'</table>';
 }
 function refresh(){ renderGrid(); }
 function clearAll(){ resetDays(); renderGrid(); document.getElementById('verdict').style.display='none'; }
@@ -757,6 +798,24 @@ function validate(){
     tr.innerHTML=`<td class="st ${r.st}">${icon}</td><td><b>${r.rule}</b></td><td>${r.msg}</td><td class="legal">${r.legal}</td>`;
     tb.appendChild(tr);
   });
+
+  /* resumo por semana */
+  renderScaleTable('scaleTable5');
+  const wt=document.getElementById('weekTable');
+  wt.innerHTML='<tr><th>Semana</th><th>Dias trab.</th><th>Repousos</th><th>Feriados</th><th>Horas legais</th><th>Noturnas</th><th>Domingo c/ repouso</th></tr>';
+  weeks.forEach(([a,b],w)=>{
+    const ds=days.slice(a,b), cs=calc.slice(a,b);
+    const legal=cs.reduce((s,c)=>s+(c?c.legal:0),0);
+    const night=cs.reduce((s,c)=>s+(c?c.nightWork:0),0);
+    const overW=legal>LIM;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><b>S${w+1}</b></td><td>${ds.filter(d=>d.type==='work').length}</td><td>${ds.filter(d=>d.type==='rest').length}</td><td>${ds.filter(d=>d.type==='feriado').length}</td><td class="st ${overW?'err':'ok'}">${fmtH(legal)}${overW?' ⚠':''}</td><td>${night?fmtH(night):'—'}</td><td>${ds[6].type==='rest'?'✓':'—'}</td>`;
+    wt.appendChild(tr);
+  });
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><b>Ciclo</b></td><td><b>${days.filter(d=>d.type==='work').length}</b></td><td><b>${totalRests}</b></td><td><b>${feriados}</b></td><td><b>${fmtH(totalLegal)}</b> (média ${fmtH(avgLegal)})</td><td><b>${totalNight?fmtH(totalNight):'—'}</b></td><td><b>${sunRests.length}</b></td>`;
+  wt.appendChild(tr);
+
   goStep(5);
 }
 
