@@ -3,51 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Desenho de Escalas 5×2 — Validador EC 141/2026 | SG Office</title>
+<title>Assistente de Escalas 5×2 — EC 141/2026 | SG Office</title>
 <style>
   @page { size: A4 landscape; margin: 12mm; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Segoe UI',Arial,sans-serif; color:#1a2332; background:#eef1f5; }
-  .wrap { max-width:1240px; margin:0 auto; padding:22px 18px 50px; }
+  body { font-family:'Segoe UI',Arial,sans-serif; color:#1a2332; background:#eef1f5; display:flex; min-height:100vh; }
 
-  .header { background:#fff; border:2.5px solid #000; border-radius:8px; padding:20px 28px; margin-bottom:18px; }
-  .header .label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:#555; }
-  .header h1 { font-size:22px; font-weight:700; margin:4px 0 4px; }
-  .header p { font-size:12.5px; color:#555; }
+  /* ============ SIDEBAR ============ */
+  .sidebar {
+    width:272px; flex:0 0 272px; background:#0d1b2a; color:#cfe0ee;
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .side-brand { padding:20px 20px 14px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .side-brand .mini { font-size:9.5px; letter-spacing:2.5px; text-transform:uppercase; color:#7ea6c9; }
+  .side-brand h1 { font-size:16px; color:#fff; margin-top:4px; line-height:1.3; }
+  .side-nav { flex:1; padding:12px 0; }
+  .step-link {
+    display:flex; gap:11px; padding:11px 20px; cursor:pointer; border-left:3px solid transparent;
+    align-items:flex-start;
+  }
+  .step-link:hover { background:rgba(255,255,255,.05); }
+  .step-link.active { background:rgba(20,103,158,.25); border-left-color:#4aa3df; }
+  .step-link .n {
+    width:22px; height:22px; border-radius:50%; border:1.5px solid #4aa3df; color:#4aa3df;
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex:0 0 22px; margin-top:1px;
+  }
+  .step-link.done .n { background:#2e9e5b; border-color:#2e9e5b; color:#fff; }
+  .step-link .t { font-size:13px; font-weight:600; color:#eaf2fa; }
+  .step-link .d { font-size:11px; color:#8fa8bd; margin-top:1px; }
+  .side-status { padding:14px 18px; border-top:1px solid rgba(255,255,255,.1); font-size:12px; }
+  .side-status .lbl { font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:#7ea6c9; margin-bottom:8px; }
+  .side-status .row { display:flex; justify-content:space-between; padding:3px 0; color:#b8cce0; }
+  .side-status .row b { color:#fff; }
+  .side-verdict { margin-top:10px; padding:8px 10px; border-radius:6px; font-weight:700; font-size:12px; text-align:center; display:none; }
+  .side-verdict.ok { background:#1c6b3a; color:#dff5e6; display:block; }
+  .side-verdict.warn { background:#8a5c00; color:#ffefd0; display:block; }
+  .side-verdict.err { background:#8a2a2a; color:#fde3e3; display:block; }
+  .side-foot { padding:12px 18px; font-size:10px; color:#5d7891; border-top:1px solid rgba(255,255,255,.1); }
 
-  .section { background:#fff; border:1.5px solid #c9d2dd; border-radius:8px; padding:18px 22px; margin-bottom:16px; }
-  .section-title { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-  .section-title .num { width:26px; height:26px; background:#000; color:#fff; border-radius:6px;
-    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }
-  .section-title h2 { font-size:15px; }
+  /* ============ MAIN ============ */
+  .main { flex:1; padding:26px 30px 60px; max-width:calc(100% - 272px); }
+  .step { display:none; }
+  .step.active { display:block; animation:fade .25s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(6px)} to{opacity:1} }
 
-  /* PARÂMETROS */
-  .params { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
-  .param label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#555; margin-bottom:5px; }
-  .param select, .param input { width:100%; padding:7px 9px; border:1.5px solid #c9d2dd; border-radius:6px; font-size:13px; font-family:inherit; }
-  .flags { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px; padding-top:14px; border-top:1px dashed #c9d2dd; }
-  .flags label { display:flex; align-items:center; gap:7px; font-size:12.5px; cursor:pointer; }
-  .flags input { width:15px; height:15px; }
+  .step-head { margin-bottom:18px; }
+  .step-head .k { font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:#14679e; font-weight:700; }
+  .step-head h2 { font-size:22px; margin:3px 0 5px; }
+  .step-head p { font-size:13.5px; color:#555; max-width:760px; }
 
-  /* PRESETS */
-  .presets { display:flex; flex-wrap:wrap; gap:7px; }
-  .preset-btn { border:1.5px solid #0f4c81; color:#0f4c81; background:#fff; border-radius:20px;
-    padding:6px 14px; font-size:12.5px; cursor:pointer; font-family:inherit; }
-  .preset-btn:hover { background:#0f4c81; color:#fff; }
-  .preset-btn.bad { border-color:#b34040; color:#b34040; }
-  .preset-btn.bad:hover { background:#b34040; color:#fff; }
-  .preset-note { font-size:11.5px; color:#777; margin-top:8px; }
+  .card { background:#fff; border:1.5px solid #c9d2dd; border-radius:8px; padding:16px 20px; margin-bottom:14px; }
+  .card h3 { font-size:14px; margin-bottom:8px; color:#0f4c81; }
+  .card h3 .ico { margin-right:6px; }
+  .card p, .card li { font-size:13px; color:#444; }
+  .card ul { padding-left:20px; margin-top:6px; }
+  .card li { margin:4px 0; }
 
-  /* GRADE */
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .three { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  @media(max-width:1100px){ .three{grid-template-columns:1fr 1fr} .two{grid-template-columns:1fr} }
+
+  .formula { background:#0d1b2a; color:#9fe0ff; font-family:Consolas,monospace; font-size:12.5px;
+    padding:10px 14px; border-radius:7px; margin:8px 0; }
+  .ex { background:#f4f6f9; border:1px dashed #b8c4d0; border-radius:6px; padding:8px 12px; font-size:12px; color:#555; margin-top:8px; }
+  .ex b { color:#1a2332; }
+
+  .callout { border-left:4px solid; padding:10px 14px; border-radius:0 7px 7px 0; font-size:12.5px; margin:10px 0; }
+  .callout.warn { background:#fdf3e3; border-color:#e8a33d; color:#7a4d00; }
+  .callout.ok { background:#e9f6ee; border-color:#2e9e5b; color:#1c6b3a; }
+  .callout.info { background:#e8f1f9; border-color:#14679e; color:#0f4c81; }
+
+  /* parâmetros */
+  .params { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }
+  .param { background:#fff; border:1.5px solid #c9d2dd; border-radius:8px; padding:14px 16px; }
+  .param label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#0f4c81; margin-bottom:6px; }
+  .param select, .param input[type=number] { width:100%; padding:8px 10px; border:1.5px solid #c9d2dd; border-radius:6px; font-size:13px; font-family:inherit; }
+  .param .help { font-size:11.5px; color:#777; margin-top:6px; line-height:1.45; }
+  .flags { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:10px; margin-top:14px; }
+  .flag { background:#fff; border:1.5px solid #c9d2dd; border-radius:8px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  .flag input { width:16px; height:16px; margin-top:2px; }
+  .flag b { font-size:12.5px; display:block; }
+  .flag span { font-size:11.5px; color:#777; }
+
+  /* presets */
+  .presets { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:12px; }
+  .preset-card { background:#fff; border:1.5px solid #c9d2dd; border-radius:8px; padding:13px 15px; cursor:pointer; transition:all .15s; }
+  .preset-card:hover { border-color:#14679e; box-shadow:0 2px 8px rgba(15,76,129,.12); transform:translateY(-1px); }
+  .preset-card.bad:hover { border-color:#c94f4f; box-shadow:0 2px 8px rgba(201,79,79,.15); }
+  .preset-card .nm { font-size:13px; font-weight:700; color:#0f4c81; }
+  .preset-card.bad .nm { color:#8a2a2a; }
+  .preset-card .ds { font-size:11.5px; color:#666; margin:5px 0 7px; line-height:1.45; }
+  .preset-card .exp { font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px; }
+  .exp.ok { background:#e9f6ee; color:#1c6b3a; } .exp.bad { background:#fcebeb; color:#8a2a2a; }
+  .exp.mid { background:#fdf3e3; color:#7a4d00; }
+
+  /* grade */
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; font-size:11.5px; color:#555; }
+  .legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
   .grid-head { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:8px; }
   .grid-head div { text-align:center; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#555; padding:4px 0; }
   .grid-head div.sun { color:#8a2a2a; }
   .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
-  .day { border:1.5px solid #c9d2dd; border-radius:8px; padding:8px; min-height:118px; background:#fff; }
+  .day { border:1.5px solid #c9d2dd; border-radius:8px; padding:8px; min-height:122px; background:#fff; }
   .day.work { background:#eaf3fb; border-color:#14679e; }
   .day.rest { background:#e9f6ee; border-color:#2e9e5b; }
   .day.feriado { background:#fdf3e3; border-color:#e8a33d; }
-  .day .dnum { font-size:10.5px; font-weight:700; color:#777; display:flex; justify-content:space-between; align-items:center; }
+  .day .dnum { font-size:10.5px; font-weight:700; color:#777; display:flex; justify-content:space-between; }
   .day .typebtn { width:100%; margin:5px 0 7px; padding:4px; font-size:11px; font-weight:700; border:none; border-radius:5px; cursor:pointer; font-family:inherit; }
   .day.work .typebtn { background:#14679e; color:#fff; }
   .day.rest .typebtn { background:#2e9e5b; color:#fff; }
@@ -58,16 +119,16 @@
   .day .tin input.n { width:44px; }
   .day .calc { font-size:9.5px; color:#14679e; margin-top:4px; line-height:1.35; }
 
-  /* RESULTADO */
+  /* resultado */
   .verdict { border-radius:8px; padding:16px 22px; margin-bottom:16px; font-size:15px; }
   .verdict b { font-size:17px; }
   .verdict.ok { background:#e9f6ee; border:2px solid #2e9e5b; color:#1c6b3a; }
   .verdict.warn { background:#fdf3e3; border:2px solid #e8a33d; color:#7a4d00; }
   .verdict.err { background:#fcebeb; border:2px solid #c94f4f; color:#8a2a2a; }
   .stats { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:16px; }
-  .stat { background:#f4f6f9; border:1px solid #d8dee7; border-radius:8px; padding:9px 14px; min-width:128px; }
+  .stat { background:#f4f6f9; border:1px solid #d8dee7; border-radius:8px; padding:9px 14px; min-width:126px; }
   .stat .v { font-size:17px; font-weight:700; }
-  .stat .l { font-size:10.5px; color:#555; text-transform:uppercase; letter-spacing:.5px; }
+  .stat .l { font-size:10px; color:#555; text-transform:uppercase; letter-spacing:.5px; }
   table.rules { width:100%; border-collapse:collapse; font-size:12.5px; }
   table.rules th { background:#1a2332; color:#fff; text-align:left; padding:8px 10px; font-size:12px; }
   table.rules td { border:1px solid #d8dee7; padding:7px 10px; vertical-align:top; }
@@ -76,106 +137,246 @@
   .st.ok { color:#1c6b3a; } .st.warn { color:#a06200; } .st.err { color:#b12e2e; }
   .legal { color:#777; font-size:11px; }
 
-  .btn { background:#000; color:#fff; border:none; border-radius:6px; padding:9px 20px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
-  .btn.ghost { background:#fff; color:#000; border:1.5px solid #000; }
-  .actions { display:flex; gap:10px; justify-content:flex-end; }
+  .navbtns { display:flex; justify-content:space-between; margin-top:18px; }
+  .btn { background:#0f4c81; color:#fff; border:none; border-radius:6px; padding:10px 22px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .btn:hover { background:#14679e; }
+  .btn.ghost { background:#fff; color:#0f4c81; border:1.5px solid #0f4c81; }
+  .btn.big { padding:12px 28px; font-size:14px; }
 
   @media print {
-    body { background:#fff; } .wrap { max-width:100%; padding:0; }
-    .section { break-inside:avoid; } .presets,.actions { display:none; }
-    .day { min-height:90px; }
+    .sidebar,.navbtns,.presets-tip { display:none!important; }
+    .main { max-width:100%; padding:0; }
+    .step { display:block!important; }
+    body { display:block; }
+    .card,.day,table.rules { break-inside:avoid; }
   }
-  @media (max-width:900px){ .grid,.grid-head{grid-template-columns:repeat(7,minmax(120px,1fr)); overflow-x:auto;} }
+  @media (max-width:960px){
+    body { flex-direction:column; }
+    .sidebar { width:100%; flex:none; height:auto; position:static; }
+    .side-nav { display:flex; overflow-x:auto; }
+    .step-link { border-left:none; border-bottom:3px solid transparent; white-space:nowrap; }
+    .step-link.active { border-bottom-color:#4aa3df; }
+    .side-status,.side-foot { display:none; }
+    .main { max-width:100%; }
+    .grid,.grid-head { grid-template-columns:repeat(7,minmax(118px,1fr)); }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<div class="header">
-  <div class="label">SG Office · Módulo de Jornada</div>
-  <h1>Desenho de Escalas — Validador Escala 5×2 / EC 141/2026</h1>
-  <p>Desenhe a escala no ciclo de 4 semanas (segunda a domingo), defina os parâmetros contratuais e o sistema verifica a conformidade com a EC 141/2026, Decreto 13.173/2026, Portarias MTE 2.041/2.141/2.184/2026, CLT, Lei 605/1949 e jurisprudência (STF ADIs 8041/8042 — mérito 15/12/2026).</p>
+<!-- ============ MENU LATERAL ============ -->
+<nav class="sidebar">
+  <div class="side-brand">
+    <div class="mini">SG Office · Jornada</div>
+    <h1>Assistente de Escalas 5×2</h1>
+  </div>
+  <div class="side-nav" id="nav">
+    <div class="step-link active" data-step="1" onclick="goStep(1)">
+      <div class="n">1</div><div><div class="t">Aprenda as regras</div><div class="d">Os 4 limites da lei em 2 min</div></div>
+    </div>
+    <div class="step-link" data-step="2" onclick="goStep(2)">
+      <div class="n">2</div><div><div class="t">Regime e contrato</div><div class="d">Fase, base da jornada, setor</div></div>
+    </div>
+    <div class="step-link" data-step="3" onclick="goStep(3)">
+      <div class="n">3</div><div><div class="t">Modelos prontos</div><div class="d">12 escalas para carregar</div></div>
+    </div>
+    <div class="step-link" data-step="4" onclick="goStep(4)">
+      <div class="n">4</div><div><div class="t">Desenhe a escala</div><div class="d">Grade de 4 semanas</div></div>
+    </div>
+    <div class="step-link" data-step="5" onclick="goStep(5)">
+      <div class="n">5</div><div><div class="t">Resultado</div><div class="d">Pode ou não pode?</div></div>
+    </div>
+  </div>
+  <div class="side-status">
+    <div class="lbl">Resumo do desenho</div>
+    <div class="row"><span>Horas legais/ciclo</span><b id="ss-horas">0h00</b></div>
+    <div class="row"><span>Média semanal</span><b id="ss-media">0h00</b></div>
+    <div class="row"><span>Repousos (mín. 8)</span><b id="ss-repousos">0</b></div>
+    <div class="row"><span>Noturnas (relógio)</span><b id="ss-noturno">0h00</b></div>
+    <div class="side-verdict" id="ss-verdict"></div>
+  </div>
+  <div class="side-foot">Base: EC 141/2026 · Decreto 13.173 · Portarias MTE 2.041/2.141/2.184 · STF ADIs 8041/8042 · CLT · Lei 605/49</div>
+</nav>
+
+<!-- ============ CONTEÚDO ============ -->
+<main class="main">
+
+<!-- ============ PASSO 1: CONCEITOS ============ -->
+<div class="step active" id="step1">
+  <div class="step-head">
+    <div class="k">Passo 1 de 5</div>
+    <h2>Aprenda as regras do jogo</h2>
+    <p>Antes de desenhar, entenda os quatro limites que a EC 141/2026 impõe. Toda escala é medida sobre eles — o validador vai checar cada um na hora de validar.</p>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>📏 Limite 1 — Horas por semana</h3>
+      <p>A jornada semanal não pode passar de <b>42 horas</b> na transição (até 15/12/2027) e <b>40 horas</b> depois. É medida na <b>média do mês-calendário</b>.</p>
+      <div class="ex">5 dias × 8h = <b>40h</b> ✓ · 5 dias × 8h24 = <b>42h</b> ✓ (só na transição) · 5 dias × 8h48 = <b>44h</b> ✗</div>
+    </div>
+    <div class="card">
+      <h3>⏰ Limite 2 — Horas por dia</h3>
+      <p>A jornada diária normal é de <b>8 horas</b>. Passar disso exige base: decisão do STF (8h24, só na transição), CCT/ACT, ou regime como a 12×36. Acima de 10h/dia, nem com acordo.</p>
+      <div class="ex">Horas extras além da jornada normal: máximo de <b>2h por dia</b> (CLT art. 59).</div>
+    </div>
+    <div class="card">
+      <h3>🛌 Limite 3 — Dois descansos por semana</h3>
+      <p>Toda semana (segunda a domingo) precisa de <b>2 dias de repouso de 24h seguidas</b> cada — um deles <i>preferencialmente</i> domingo. É a regra que acabou com a 6×1.</p>
+      <div class="ex">Por CCT/ACT existe <b>regime compensatório</b>: média de 2 repousos/semana no mês, com folga no máximo a cada 6 dias seguidos.</div>
+    </div>
+    <div class="card">
+      <h3>🌙 Limite 4 — A hora noturna vale mais</h3>
+      <p>Entre <b>22h e 5h</b>, cada hora relógio vale <b>52min30s</b> — ou seja, conta <b>1,14× mais</b> na jornada e paga adicional de pelo menos 20%. Quem prolonga além das 5h também recebe noturno na prorrogação.</p>
+      <div class="formula">horas legais = diurnas + noturnas × 60 ÷ 52,5</div>
+      <div class="ex">Turno 22h–6h com 1h de intervalo: 7h de relógio = <b>8h legais</b>. Plantão 19h–7h: ~11h de relógio = <b>~12h11 legais</b>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🧩 E as outras peças do quebra-cabeça</h3>
+    <ul>
+      <li><b>Interjornada:</b> no mínimo <b>11h</b> entre o fim de um turno e o início do próximo — não conta como repouso semanal.</li>
+      <li><b>Intervalo:</b> jornada acima de 6h → pausa de pelo menos 1h; entre 4h e 6h → 15min.</li>
+      <li><b>Domingos:</b> no comércio, o repouso deve cair no domingo ao menos 1× a cada 3 semanas; nas demais atividades, preferencialmente 1× a cada 4.</li>
+      <li><b>Repouso ≠ feriado ≠ interjornada:</b> são três coisas diferentes. Feriado não conta como repouso e não acumula pagamento com ele.</li>
+      <li><b>Semana de referência:</b> segunda a domingo (Portaria MTE 2.041, art. 12 §4º).</li>
+    </ul>
+  </div>
+
+  <div class="navbtns">
+    <span></span>
+    <button class="btn big" onclick="goStep(2)">Entendi — configurar meu regime ▸</button>
+  </div>
 </div>
 
-<!-- 1. PARÂMETROS -->
-<div class="section">
-  <div class="section-title"><div class="num">1</div><h2>Parâmetros do contrato e do regime</h2></div>
+<!-- ============ PASSO 2: PARÂMETROS ============ -->
+<div class="step" id="step2">
+  <div class="step-head">
+    <div class="k">Passo 2 de 5</div>
+    <h2>Regime e contrato</h2>
+    <p>Responda 4 perguntas sobre o contrato que a escala vai reger. As respostas mudam o que é permitido no desenho.</p>
+  </div>
+
   <div class="params">
-    <div class="param"><label>Fase de vigência</label>
+    <div class="param">
+      <label>1. Em qual fase a escala vai vigorar?</label>
       <select id="p-fase">
         <option value="42">Transição — 42h/semana (até 15/12/2027)</option>
         <option value="40">Definitiva — 40h/semana (a partir de 16/12/2027)</option>
-      </select></div>
-    <div class="param"><label>Base para jornada diária &gt; 8h</label>
+      </select>
+      <div class="help">Define o teto semanal. Na fase de 42h, a decisão do STF permite jornada de 8h24/dia mesmo sem acordo coletivo.</div>
+    </div>
+    <div class="param">
+      <label>2. O que autoriza trabalhar mais de 8h por dia?</label>
       <select id="p-base">
-        <option value="none">Nenhuma — jornada normal máx. 8h/dia</option>
-        <option value="stf">Decisão STF (8h24) — só transição</option>
-        <option value="cct">CCT/ACT — limite diário pactuado</option>
+        <option value="none">Nada — jornada normal máx. 8h/dia</option>
+        <option value="stf">Decisão do STF — até 8h24/dia (só transição)</option>
+        <option value="cct">CCT/ACT da categoria — limite pactuado</option>
         <option value="12x36">Escala 12×36 (CLT art. 59-A)</option>
-        <option value="tir">Turno ininterrupto de revezamento (TIR 6h)</option>
-      </select></div>
-    <div class="param" id="wrap-cct" style="display:none"><label>Limite diário na CCT/ACT (horas)</label>
-      <input type="number" id="p-cct" value="8.4" step="0.1" min="8" max="12"></div>
-    <div class="param"><label>Setor (rodízio de domingo)</label>
+        <option value="tir">Turno ininterrupto de revezamento (6h)</option>
+      </select>
+      <div class="help">Sem compensação pactuada, o que passar de 8h vira hora extra — e acima de 10h/dia, nada autoriza.</div>
+    </div>
+    <div class="param" id="wrap-cct" style="display:none">
+      <label>Qual o limite diário na sua CCT/ACT?</label>
+      <input type="number" id="p-cct" value="8.4" step="0.1" min="8" max="12">
+      <div class="help">Ex.: 8.4 = 8h24 · 9.0 = 9h · 10.5 = 10h30. Verifique a cláusula no Sistema Mediador do MTE.</div>
+    </div>
+    <div class="param">
+      <label>3. Qual o setor? (define o rodízio de domingo)</label>
       <select id="p-setor">
-        <option value="comercio">Comércio — domingo obrigatório 1×/3 semanas</option>
-        <option value="geral">Demais atividades — domingo preferencial 1×/4 semanas</option>
-      </select></div>
-    <div class="param"><label>Semana de referência</label>
-      <select id="p-ref"><option value="mon">Segunda a domingo (Port. 2.041, art. 12 §4º)</option></select></div>
+        <option value="comercio">Comércio — repouso no domingo 1×/3 semanas</option>
+        <option value="geral">Demais atividades — preferencial 1×/4 semanas</option>
+      </select>
+      <div class="help">Lei 10.101/2000 para o comércio; regra preferencial da Portaria 2.041 para os demais.</div>
+    </div>
+    <div class="param">
+      <label>4. A categoria tem regime compensatório por CCT/ACT?</label>
+      <div class="flags" style="margin-top:0">
+        <label class="flag"><input type="checkbox" id="p-comp"><div><b>Sim, repousos podem compensar</b><span>Média de 2 repousos/semana no mês-calendário, com folga a cada 6 dias seguidos no máximo.</span></div></label>
+      </div>
+    </div>
   </div>
-  <div class="flags">
-    <label><input type="checkbox" id="p-comp"> Regime compensatório de repousos por CCT/ACT (média no mês-calendário)</label>
-    <label><input type="checkbox" id="p-insalubre"> Atividade insalubre</label>
-    <label><input type="checkbox" id="p-menor"> Empregado menor de 18 anos</label>
+
+  <h3 style="font-size:14px; color:#0f4c81; margin:18px 0 8px">Situações especiais do empregado</h3>
+  <div class="flags" style="margin-top:0">
+    <label class="flag"><input type="checkbox" id="p-insalubre"><div><b>Atividade insalubre</b><span>Prorrogação de jornada só em 12×36, CCT/ACT expressa ou autorização da Inspeção do Trabalho (Port. 2.041, art. 15).</span></div></label>
+    <label class="flag"><input type="checkbox" id="p-menor"><div><b>Menor de 18 anos</b><span>Trabalho noturno (22h–5h) proibido — CLT art. 404.</span></div></label>
+  </div>
+
+  <div class="navbtns">
+    <button class="btn ghost" onclick="goStep(1)">◂ Voltar</button>
+    <button class="btn big" onclick="goStep(3)">Ver modelos prontos ▸</button>
   </div>
 </div>
 
-<!-- 2. ESCALAS PRÉ-PRONTAS -->
-<div class="section">
-  <div class="section-title"><div class="num">2</div><h2>Escalas pré-prontas (clique para carregar e validar)</h2></div>
+<!-- ============ PASSO 3: PRESETS ============ -->
+<div class="step" id="step3">
+  <div class="step-head">
+    <div class="k">Passo 3 de 5</div>
+    <h2>Comece de um modelo pronto</h2>
+    <p>Clique num modelo para carregá-lo na grade já com os parâmetros certos — ou pule para o desenho manual. Os modelos vermelhos são errados de propósito, para você ver o validador reprovar.</p>
+  </div>
   <div class="presets" id="presets"></div>
-  <div class="preset-note">Os botões vermelhos carregam escalas propositalmente em desconformidade — úteis para ver o validador em ação. Após carregar, ajuste qualquer dia manualmente na grade abaixo.</div>
-</div>
-
-<!-- 3. GRADE -->
-<div class="section">
-  <div class="section-title"><div class="num">3</div><h2>Grade do ciclo — 4 semanas (clique no tipo para alternar Trabalha / Repouso / Feriado)</h2></div>
-  <div class="grid-head">
-    <div>Segunda</div><div>Terça</div><div>Quarta</div><div>Quinta</div><div>Sexta</div><div>Sábado</div><div class="sun">Domingo</div>
-  </div>
-  <div class="grid" id="grid"></div>
-  <div class="actions" style="margin-top:14px">
-    <button class="btn ghost" onclick="clearAll()">Limpar (tudo repouso)</button>
-    <button class="btn" onclick="validate()">Validar escala ▸</button>
+  <div class="navbtns">
+    <button class="btn ghost" onclick="goStep(2)">◂ Voltar</button>
+    <button class="btn big" onclick="goStep(4)">Desenhar do zero / ajustar ▸</button>
   </div>
 </div>
 
-<!-- 4. RESULTADO -->
-<div class="section" id="resultado" style="display:none">
-  <div class="section-title"><div class="num">4</div><h2>Resultado da validação</h2></div>
-  <div class="verdict" id="verdict"></div>
+<!-- ============ PASSO 4: GRADE ============ -->
+<div class="step" id="step4">
+  <div class="step-head">
+    <div class="k">Passo 4 de 5</div>
+    <h2>Desenhe a escala — ciclo de 4 semanas</h2>
+    <p>Clique no botão de cada dia para alternar o tipo. Se a saída for anterior à entrada, o turno termina no dia seguinte (ex.: 22h→6h). O resumo na barra lateral atualiza sozinho.</p>
+  </div>
+
+  <div class="card">
+    <div class="legend">
+      <span><span class="sw" style="background:#14679e"></span>Trabalha</span>
+      <span><span class="sw" style="background:#2e9e5b"></span>Repouso (24h)</span>
+      <span><span class="sw" style="background:#e8a33d"></span>Feriado (não conta como repouso)</span>
+      <span>🌙 = horas noturnas no dia · ⏱ = efetivo relógio vs. legal</span>
+    </div>
+    <div class="grid-head">
+      <div>Segunda</div><div>Terça</div><div>Quarta</div><div>Quinta</div><div>Sexta</div><div>Sábado</div><div class="sun">Domingo</div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="navbtns" style="margin-top:14px">
+      <button class="btn ghost" onclick="clearAll()">Limpar (tudo repouso)</button>
+      <button class="btn big" onclick="validate()">Validar minha escala ▸</button>
+    </div>
+  </div>
+
+  <div class="navbtns">
+    <button class="btn ghost" onclick="goStep(3)">◂ Voltar aos modelos</button>
+    <span></span>
+  </div>
+</div>
+
+<!-- ============ PASSO 5: RESULTADO ============ -->
+<div class="step" id="step5">
+  <div class="step-head">
+    <div class="k">Passo 5 de 5</div>
+    <h2>Resultado — a escala pode ser executada?</h2>
+    <p>Cada linha abaixo é uma regra real verificada sobre o seu desenho. <b>✗ vermelho = inviável</b> (viola a lei); <b>⚠ amarelo = ressalva</b> (executável, mas exige documento/atenção); <b>✓ verde = ok</b>.</p>
+  </div>
+  <div class="verdict" id="verdict" style="display:none"></div>
   <div class="stats" id="stats"></div>
-  <table class="rules" id="rules">
-    <tr><th style="width:70px">Status</th><th style="width:200px">Regra verificada</th><th>Detalhe</th><th style="width:150px">Base legal</th></tr>
-  </table>
-  <div class="actions" style="margin-top:14px">
-    <button class="btn ghost" onclick="window.print()">Imprimir relatório</button>
+  <div class="card">
+    <table class="rules" id="rules">
+      <tr><th style="width:70px">Status</th><th style="width:200px">Regra verificada</th><th>Detalhe</th><th style="width:150px">Base legal</th></tr>
+    </table>
+  </div>
+  <div class="navbtns">
+    <button class="btn ghost" onclick="goStep(4)">◂ Ajustar a escala</button>
+    <button class="btn" onclick="window.print()">Imprimir relatório</button>
   </div>
 </div>
 
-<div class="section">
-  <div class="section-title"><div class="num">5</div><h2>Como ler o validador</h2></div>
-  <ul style="font-size:12.5px; color:#444; padding-left:20px">
-    <li><b>Horas legais</b> = horas diurnas + horas noturnas × 60 ÷ 52,5 (hora noturna reduzida — CLT 73). Um turno 19h–7h "parece" 11h, mas conta ~13h17.</li>
-    <li>O limite semanal é aferido na <b>média do ciclo</b> (Port. 2.041, art. 3º — mês-calendário); semanas individuais acima do teto aparecem como ressalva, não como erro, se a média couber.</li>
-    <li><b>Repouso</b> = dia 24h sem trabalho. <b>Feriado</b> não conta como repouso (e não acumula remuneração com repouso no mesmo dia).</li>
-    <li>Saída anterior à entrada indica término no dia seguinte (ex.: 22h→6h).</li>
-    <li>Este módulo valida o desenho da escala; efeitos de remuneração (divisor, reflexos) estão no módulo de cálculo trabalhista.</li>
-  </ul>
-</div>
-
-</div>
+</main>
 
 <script>
 /* ================= ESTADO ================= */
@@ -186,6 +387,18 @@ let days = [];
 function blankDay(){ return {type:'rest', in:'08:00', out:'17:00', interval:60}; }
 function resetDays(){ days = Array.from({length:N_DAYS}, blankDay); }
 resetDays();
+
+/* ================= NAVEGAÇÃO ================= */
+function goStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  document.querySelectorAll('.step-link').forEach(l=>{
+    l.classList.toggle('active', +l.dataset.step===n);
+    l.classList.toggle('done', +l.dataset.step<n);
+  });
+  document.querySelector('.main').scrollTop=0;
+  window.scrollTo({top:0});
+}
 
 /* ================= HELPERS ================= */
 const toMin = s => { const [h,m]=s.split(':').map(Number); return h*60+m; };
@@ -219,10 +432,10 @@ function dayCalc(d){
 /* ================= PARÂMETROS ================= */
 function params(){
   return {
-    fase:+document.getElementById('p-fase').value,           // 42 | 40
-    base:document.getElementById('p-base').value,            // none|stf|cct|12x36|tir
+    fase:+document.getElementById('p-fase').value,
+    base:document.getElementById('p-base').value,
     cctMin:Math.round((parseFloat(document.getElementById('p-cct').value)||8.4)*60),
-    setor:document.getElementById('p-setor').value,          // comercio|geral
+    setor:document.getElementById('p-setor').value,
     comp:document.getElementById('p-comp').checked,
     insalubre:document.getElementById('p-insalubre').checked,
     menor:document.getElementById('p-menor').checked,
@@ -231,6 +444,16 @@ function params(){
 document.getElementById('p-base').addEventListener('change',e=>{
   document.getElementById('wrap-cct').style.display = e.target.value==='cct'?'':'none';
 });
+
+/* ================= RESUMO LATERAL (prévia ao vivo) ================= */
+function updateSide(){
+  let tl=0,tn=0,tr=0;
+  days.forEach(d=>{ const c=dayCalc(d); if(c){tl+=c.legal;tn+=c.nightWork;} else if(d.type==='rest') tr++; });
+  document.getElementById('ss-horas').textContent=fmtH(tl);
+  document.getElementById('ss-media').textContent=fmtH(tl/4);
+  document.getElementById('ss-repousos').textContent=tr;
+  document.getElementById('ss-noturno').textContent=fmtH(tn);
+}
 
 /* ================= GRADE ================= */
 function renderGrid(){
@@ -242,22 +465,23 @@ function renderGrid(){
     let inner=`<div class="dnum"><span>S${sem}·D${i+1}</span><span>${WEEKDAYS[i%7]}</span></div>`;
     inner+=`<button class="typebtn" onclick="cycle(${i})">${d.type==='work'?'Trabalha':d.type==='rest'?'Repouso':'Feriado'}</button>`;
     if(d.type==='work'){
-      inner+=`<div class="tin"><span>Ent.</span><input type="time" value="${d.in}" onchange="days[${i}].in=this.value;refresh(${i})"></div>`;
-      inner+=`<div class="tin"><span>Saí.</span><input type="time" value="${d.out}" onchange="days[${i}].out=this.value;refresh(${i})"></div>`;
-      inner+=`<div class="tin"><span>Int.</span><input class="n" type="number" min="0" max="240" step="5" value="${d.interval}" onchange="days[${i}].interval=+this.value;refresh(${i})"><span>min</span></div>`;
+      inner+=`<div class="tin"><span>Ent.</span><input type="time" value="${d.in}" onchange="days[${i}].in=this.value;refresh()"></div>`;
+      inner+=`<div class="tin"><span>Saí.</span><input type="time" value="${d.out}" onchange="days[${i}].out=this.value;refresh()"></div>`;
+      inner+=`<div class="tin"><span>Int.</span><input class="n" type="number" min="0" max="240" step="5" value="${d.interval}" onchange="days[${i}].interval=+this.value;refresh()"><span>min</span></div>`;
       const c=dayCalc(d);
       inner+=`<div class="calc">⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} legal${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}</div>`;
     }
     card.innerHTML=inner;
     g.appendChild(card);
   });
+  updateSide();
 }
 function cycle(i){
   days[i].type = days[i].type==='work' ? 'rest' : days[i].type==='rest' ? 'feriado' : 'work';
   renderGrid();
 }
-function refresh(i){ renderGrid(); }
-function clearAll(){ resetDays(); renderGrid(); document.getElementById('resultado').style.display='none'; }
+function refresh(){ renderGrid(); }
+function clearAll(){ resetDays(); renderGrid(); document.getElementById('verdict').style.display='none'; }
 
 /* ================= PRESETS ================= */
 function fillWork(indices, eIn, eOut, iv){
@@ -265,43 +489,40 @@ function fillWork(indices, eIn, eOut, iv){
   indices.forEach(i=>{ days[i]={type:'work',in:eIn,out:eOut,interval:iv}; });
 }
 const PRESETS = [
-  {name:'5×2 · 5×8h (seg–sex, definitivo)', p:{fase:40,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'5×2 · 5×8h (seg–sex)', ds:'Clássico escritório: 8h–17h com 1h de almoço, folga sáb+dom. Já cumpre a fase definitiva.', exp:'ok', expTxt:'✓ conforme', p:{fase:40,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'08:00','17:00',60); }},
-  {name:'5×2 · 5×8h24 (transição 42h)', p:{fase:42,base:'stf',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'5×2 · 5×8h24 (transição)', ds:'Usa as 42h completas: 8h–17h24 seg–sex. Baseada na decisão do STF — vale até 15/12/2027.', exp:'ok', expTxt:'✓ conforme (transição)', p:{fase:42,base:'stf',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'08:00','17:24',60); }},
-  {name:'5×2 comércio · rodízio com domingo', p:{fase:42,base:'stf',setor:'comercio',comp:false,insalubre:false,menor:false},
+  {name:'5×2 comércio · rodízio c/ domingo', ds:'Trabalha alguns domingos, com repouso dominical alternado 1×/3 semanas e 2 folgas/semana.', exp:'ok', expTxt:'✓ conforme', p:{fase:42,base:'stf',setor:'comercio',comp:false,insalubre:false,menor:false},
    make(){
      resetDays();
-     // S1: trab seg ter qui sex sáb (rep qua dom) — S2/S4: rep qui sáb (trab dom) — S3: rep qua dom
      [0,1,3,4,5, 7,8,9,11,13, 14,15,17,18,19, 21,22,23,25,27].forEach(i=>days[i]={type:'work',in:'09:00',out:'18:24',interval:60});
    }},
-  {name:'4×3 · 4 dias de 10h30 (CCT)', p:{fase:42,base:'cct',setor:'geral',comp:true,insalubre:false,menor:false,cct:10.5},
+  {name:'4×3 · 4 dias de 10h30', ds:'Quatro dias trabalhados, três de folga — precisa de CCT/ACT com regime compensatório.', exp:'mid', expTxt:'⚠ exige CCT/ACT', p:{fase:42,base:'cct',setor:'geral',comp:true,insalubre:false,menor:false,cct:10.5},
    make(){ fillWork([0,1,2,3,7,8,9,10,14,15,16,17,21,22,23,24],'07:00','18:30',60); }},
-  {name:'Noturno puro · 5×2 22h–6h', p:{fase:40,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'Noturno puro · 5×2 22h–6h', ds:'Turno clássico da noite: 7h de relógio = 8h legais pela hora reduzida.', exp:'ok', expTxt:'✓ conforme', p:{fase:40,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'22:00','06:00',60); }},
-  {name:'Misto bar · 18h–2h (seg–sex)', p:{fase:40,base:'none',setor:'comercio',comp:false,insalubre:false,menor:false},
+  {name:'Misto bar · 18h–2h (seg–sex)', ds:'Turno misto de bares/restaurantes: parte diurna + parte noturna reduzida — cabe com folga.', exp:'ok', expTxt:'✓ conforme', p:{fase:40,base:'none',setor:'comercio',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'18:00','02:00',60); }},
-  {name:'⚠ Misto longo · 17h–2h (hora reduzida infla)', bad:true, p:{fase:42,base:'stf',setor:'comercio',comp:false,insalubre:false,menor:false},
-   make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'17:00','02:00',60); }},
-  {name:'12×36 diurna · 7h–19h', p:{fase:42,base:'12x36',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'12×36 diurna · 7h–19h', ds:'Plantões alternados com 36h de descanso — média de 38h30/semana, dentro dos limites.', exp:'ok', expTxt:'✓ conforme', p:{fase:42,base:'12x36',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,2,4,6,8,10,12,14,16,18,20,22,24,26],'07:00','19:00',60); }},
-  {name:'12×36 noturna ajustada · 19h–5h', p:{fase:42,base:'12x36',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'12×36 noturna ajustada · 19h–5h', ds:'Versão que cabe: plantão encurtado para compensar a hora reduzida — média ~34h40.', exp:'mid', expTxt:'⚠ requer CCT/ACT', p:{fase:42,base:'12x36',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,2,4,6,8,10,12,14,16,18,20,22,24,26],'19:00','05:00',60); }},
-  {name:'TIR · 6h em revezamento', p:{fase:42,base:'tir',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'TIR · 6h em revezamento', ds:'Turno ininterrupto de revezamento: 6h/dia, salvo negociação coletiva.', exp:'ok', expTxt:'✓ conforme', p:{fase:42,base:'tir',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'07:00','13:00',15); }},
-  {name:'⚠ 6×1 antiga 5×8h48+sáb (desconforme)', bad:true, p:{fase:42,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'⚠ 6×1 antiga · 6×8h48 (desconforme)', ds:'A escala que vigorava até 15/12/2026: 44h/semana e só 1 folga — reprovada hoje.', exp:'bad', expTxt:'✗ reprovada', bad:true, p:{fase:42,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,5,7,8,9,10,11,12,14,15,16,17,18,19,21,22,23,24,25,26],'08:00','17:48',60); }},
-  {name:'⚠ 12×36 noturna 19h–7h (estoura 42h)', bad:true, p:{fase:42,base:'12x36',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'⚠ 12×36 noturna 19h–7h (estoura)', ds:'A hora reduzida infla o plantão para ~12h11 legais — média ~42h40/semana, acima do teto.', exp:'bad', expTxt:'✗ reprovada', bad:true, p:{fase:42,base:'12x36',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,2,4,6,8,10,12,14,16,18,20,22,24,26],'19:00','07:00',60); }},
-  {name:'⚠ 7 dias seguidos sem folga', bad:true, p:{fase:42,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
+  {name:'⚠ 7 dias seguidos sem folga', ds:'Oito dias consecutivos de trabalho — viola o limite de folga no 7º dia (OJ 410 TST).', exp:'bad', expTxt:'✗ reprovada', bad:true, p:{fase:42,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,5,6,7,9,10,11,14,15,16,17,18,21,22,23,24,25],'08:00','17:00',60); }},
 ];
 (function renderPresets(){
   const box=document.getElementById('presets');
   PRESETS.forEach((pr,idx)=>{
-    const b=document.createElement('button');
-    b.className='preset-btn'+(pr.bad?' bad':'');
-    b.textContent=pr.name;
+    const b=document.createElement('div');
+    b.className='preset-card'+(pr.bad?' bad':'');
+    b.innerHTML=`<div class="nm">${pr.name}</div><div class="ds">${pr.ds}</div><span class="exp ${pr.exp}">${pr.expTxt}</span>`;
     b.onclick=()=>{
       const p=pr.p;
       document.getElementById('p-fase').value=p.fase;
@@ -321,15 +542,13 @@ const PRESETS = [
 /* ================= VALIDAÇÃO ================= */
 function validate(){
   const P=params();
-  const LIM=P.fase*60;                    // limite semanal em min
-  const results=[];                       // {st:'ok'|'warn'|'err', rule, msg, legal}
-  const calc=days.map(dayCalc);           // null p/ repouso/feriado
+  const LIM=P.fase*60;
+  const results=[];
+  const calc=days.map(dayCalc);
 
-  /* --- totais --- */
   let totalLegal=0,totalClock=0,totalNight=0,totalExtras=0;
   calc.forEach(c=>{ if(c){totalLegal+=c.legal;totalClock+=c.clock;totalNight+=c.nightWork;} });
 
-  /* --- limite diário normal conforme base --- */
   let dailyNorm, baseLabel;
   if(P.base==='none'){dailyNorm=480;baseLabel='8h/dia (sem compensação)';}
   else if(P.base==='stf'){dailyNorm=504;baseLabel='8h24 (decisão STF)';}
@@ -337,25 +556,21 @@ function validate(){
   else if(P.base==='tir'){dailyNorm=360;baseLabel='6h (TIR)';}
   else {dailyNorm=720;baseLabel='12h (12×36)';}
 
-  /* Regra: base STF só na transição */
   if(P.base==='stf' && P.fase===40)
     results.push({st:'err',rule:'Jornada diária — base',msg:'A jornada de 8h24 prevista na decisão do STF é transitória (até 15/12/2027). Na fase de 40h, o limite normal volta a ser 8h/dia sem negociação coletiva.',legal:'STF ADIs 8041/8042; CF art. 7º XIII'});
 
-  /* --- por dia: limite, extras, intervalo --- */
   const dayIssues=[];
-  let maxExtra=0;
   calc.forEach((c,i)=>{
     if(!c) return;
     const over=c.legal-dailyNorm;
     if(P.base==='12x36'){
       if(c.legal>720) dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): plantão excede 12h — ${fmtH(c.legal)}`);
     } else {
-      if(over>0){ totalExtras+=over; maxExtra=Math.max(maxExtra,over);
-        if(over>120) dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — excede em ${fmtH(over)} o limite de ${baseLabel} e extrapola as 2h extras diárias`);
+      if(over>0){ totalExtras+=over;
+        if(over>120) dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — extrapola o limite de ${baseLabel} e as 2h extras diárias`);
         else if(P.base==='none') dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — acima de 8h/dia sem base de compensação (vira hora extra)`);
         else dayIssues.push(`Dia ${i+1} (${WEEKDAYS[i%7]}): ${fmtH(c.legal)} — acima do limite pactuado de ${baseLabel} (hora extra)`);
       }
-      /* intervalo intrajornada */
       if(c.clock>360 && c.interval<60) dayIssues.push(`Dia ${i+1}: jornada >6h exige intervalo mínimo de 1h (informado ${c.interval}min)`);
       if(c.clock>240 && c.clock<=360 && c.interval<15) dayIssues.push(`Dia ${i+1}: jornada >4h exige intervalo mínimo de 15min`);
     }
@@ -368,7 +583,6 @@ function validate(){
   if(totalExtras>0 && P.base!=='12x36')
     results.push({st:'warn',rule:'Horas extras',msg:`A escala gera ${fmtH(totalExtras)} extras no ciclo (adicional ≥50% + reflexo no RSR). Confirme se é intencional — idealmente a jornada normal deveria cobrir o desenho.`,legal:'CLT 59; CF art. 7º XVI'});
 
-  /* --- insalubre --- */
   if(P.insalubre){
     const okBase = P.base==='12x36'||P.base==='cct';
     const hasOver = calc.some(c=>c&&c.legal>480);
@@ -378,7 +592,6 @@ function validate(){
       results.push({st:'ok',rule:'Insalubridade',msg:'Prorrogação em atividade insalubre amparada pela base selecionada (confirme a cláusula/autorização).',legal:'Port. 2.041 art. 15'});
   }
 
-  /* --- menor de idade --- */
   if(P.menor){
     const n=calc.some(c=>c&&c.nightWork>0);
     results.push(n
@@ -386,11 +599,9 @@ function validate(){
       :{st:'ok',rule:'Trabalho noturno (menor)',msg:'Nenhuma hora noturna detectada.',legal:'CLT art. 404'});
   }
 
-  /* --- hora noturna --- */
   if(totalNight>0)
-    results.push({st:'ok',rule:'Hora noturna reduzida',msg:`${fmtH(totalNight)} noturnas no ciclo — computadas como ${fmtH(totalNight*NIGHT)} legais (fator 1,142857) e com adicional ≥20%. Se houver CCT/ACT, pode-se equiparar a hora a 60min com adicional acima do mínimo (STF Tema 1.046).`,legal:'CLT 73; DL 9.666/46; Súm. 60 TST'});
+    results.push({st:'ok',rule:'Hora noturna reduzida',msg:`${fmtH(totalNight)} noturnas no ciclo — computadas como ${fmtH(totalNight*NIGHT)} legais (fator 1,142857) e com adicional ≥20%. Com CCT/ACT, é possível equiparar a hora a 60min com adicional acima do mínimo (STF Tema 1.046).`,legal:'CLT 73; DL 9.666/46; Súm. 60 TST'});
 
-  /* --- repousos por semana --- */
   const weeks=[[0,7],[7,14],[14,21],[21,28]];
   const restProblems=[];
   weeks.forEach(([a,b],w)=>{
@@ -399,7 +610,7 @@ function validate(){
     if(P.comp && rests<1) restProblems.push(`Semana ${w+1}: nenhum repouso — regime compensatório exige ao menos 1 a cada 6 dias de trabalho`);
   });
   const totalRests=days.filter(d=>d.type==='rest').length;
-  const minRests=Math.ceil(2*N_DAYS/7); // 8
+  const minRests=Math.ceil(2*N_DAYS/7);
   if(P.comp && totalRests<minRests)
     restProblems.push(`Ciclo de 28 dias: ${totalRests} repousos < mínimo de ${minRests} (⌈2×28÷7⌉)`);
 
@@ -408,7 +619,6 @@ function validate(){
   else
     results.push({st:'ok',rule:'Repousos semanais (2×24h)',msg:P.comp?`Regime compensatório: ${totalRests} repousos no ciclo (mín. ${minRests}), ≥1/semana.`:`${totalRests} repousos no ciclo; todas as semanas com ≥2.`,legal:'CF art. 7º XV; Port. 2.041 art. 4º'});
 
-  /* --- dias consecutivos --- */
   let streak=0,maxStreak=0; const streakDays=[];
   days.forEach((d,i)=>{ if(d.type==='work'){streak++;if(streak>maxStreak)maxStreak=streak;} else {streak=0;} });
   streak=0;
@@ -418,25 +628,21 @@ function validate(){
   else
     results.push({st:'ok',rule:'Dias consecutivos',msg:`Máximo de ${maxStreak} dia(s) seguidos — dentro do permitido.`,legal:'OJ 410 SDI-1'});
 
-  /* --- interjornada 11h --- */
   const gaps=[];
   for(let i=0;i<N_DAYS;i++){
     if(!calc[i]) continue;
     for(let j=i+1;j<N_DAYS;j++){
       if(calc[j]){
-        const prevEnd=i*1440+calc[i].e;
-        const nextStart=j*1440+calc[j].s;
-        const gap=nextStart-prevEnd;
+        const gap=(j*1440+calc[j].s)-(i*1440+calc[i].e);
         if(gap<660) gaps.push(`D${i+1}→D${j+1}: apenas ${fmtH(gap)} entre jornadas (mín. 11h)`);
         break;
       }
     }
   }
   results.push(gaps.length
-    ?{st:'err',rule:'Interjornada 11h',msg:gaps.slice(0,5).join('<br>')+(gaps.length>5?`<br>…e mais ${gaps.length-5}`:''),legal:'CLT art. 66; Súm. 110 TST; Port. 2.041 art. 4º §2º'}
+    ?{st:'err',rule:'Interjornada 11h',msg:gaps.slice(0,5).join('<br>')+(gaps.length>5?`<br>…e mais ${gaps.length-5}`:''),legal:'CLT art. 66; Port. 2.041 art. 4º §2º'}
     :{st:'ok',rule:'Interjornada 11h',msg:'Intervalos entre jornadas respeitados.',legal:'CLT art. 66'});
 
-  /* --- repouso 24h efetivo --- */
   const rest24=[];
   for(let i=0;i<N_DAYS;i++){
     if(days[i].type!=='rest') continue;
@@ -451,7 +657,6 @@ function validate(){
   if(rest24.length)
     results.push({st:'warn',rule:'Repouso de 24h consecutivas',msg:rest24.slice(0,4).join('<br>')+'<br>Em turnos noturnos, o repouso começa no fim do plantão — verifique se o dia seguinte também está livre.',legal:'CF art. 7º XV; Port. 2.041 art. 4º'});
 
-  /* --- limite semanal (média do ciclo + semanas) --- */
   const wkLegal=weeks.map(([a,b])=>calc.slice(a,b).reduce((s,c)=>s+(c?c.legal:0),0));
   const avgLegal=totalLegal/4;
   const wkOver=wkLegal.map((v,i)=>v>LIM?i+1:0).filter(Boolean);
@@ -462,11 +667,9 @@ function validate(){
   else
     results.push({st:'ok',rule:'Limite semanal',msg:`Média ${fmtH(avgLegal)}/semana ≤ ${P.fase}h. Semanas: ${wkLegal.map((v,i)=>`S${i+1}=${fmtH(v)}`).join(' · ')}`,legal:'EC 141 art. 6º'});
 
-  /* --- domingos --- */
   const sundays=[6,13,20,27];
   const sunRests=sundays.filter(i=>days[i].type==='rest');
   if(P.setor==='comercio'){
-    // janela deslizante de 3 domingos precisa de ao menos 1 repouso
     const badWin=[];
     for(let k=0;k+2<sundays.length;k++){
       if(![sundays[k],sundays[k+1],sundays[k+2]].some(i=>days[i].type==='rest'))
@@ -478,11 +681,10 @@ function validate(){
       results.push({st:'ok',rule:'Rodízio de domingos (comércio)',msg:`${sunRests.length} domingo(s) com repouso no ciclo — regra 1×/3 semanas atendida.`,legal:'Lei 10.101/2000'});
   } else {
     results.push(sunRests.length===0
-      ?{st:'warn',rule:'Rodízio de domingos (geral)',msg:'Nenhum repouso caiu em domingo no ciclo — a regra é "preferencialmente" 1× a cada 4 semanas (e o trabalhador deve ter 1 dos 2 repousos preferencialmente no domingo).',legal:'Port. 2.041 art. 5º §5º; CF art. 7º XV'}
+      ?{st:'warn',rule:'Rodízio de domingos (geral)',msg:'Nenhum repouso caiu em domingo no ciclo — a regra é "preferencialmente" 1× a cada 4 semanas, e um dos 2 repousos deve preferencialmente ser domingo.',legal:'Port. 2.041 art. 5º §5º; CF art. 7º XV'}
       :{st:'ok',rule:'Rodízio de domingos (geral)',msg:`${sunRests.length} domingo(s) com repouso no ciclo.`,legal:'Port. 2.041 art. 5º §5º'});
   }
 
-  /* --- descanso de 36h na 12×36 --- */
   if(P.base==='12x36'){
     const short=[];
     for(let i=0;i<N_DAYS;i++){
@@ -500,12 +702,10 @@ function validate(){
       :{st:'ok',rule:'Descanso 36h (12×36)',msg:'Intervalos de 36h entre plantões respeitados.',legal:'CLT art. 59-A'});
   }
 
-  /* --- feriados trabalhados --- */
   const feriados=days.filter(d=>d.type==='feriado').length;
   if(feriados)
-    results.push({st:'warn',rule:'Feriados',msg:`${feriados} dia(s) marcado(s) como feriado: o feriado não conta como repouso semanal nem acumula remuneração com ele; se houver trabalho no feriado → pagamento em dobro (e verifique a lei municipal para o comércio).`,legal:'Lei 605 art. 9º; Port. 2.041 art. 12 §3º; CLT 68-A'});
+    results.push({st:'warn',rule:'Feriados',msg:`${feriados} dia(s) marcado(s) como feriado: o feriado não conta como repouso semanal nem acumula remuneração com ele; trabalho no feriado → pagamento em dobro (e verifique a lei municipal para o comércio).`,legal:'Lei 605 art. 9º; Port. 2.041 art. 12 §3º; CLT 68-A'});
 
-  /* --- base coletiva necessária --- */
   if(P.base==='cct')
     results.push({st:'warn',rule:'Fundamento da jornada',msg:`A jornada diária de ${fmtH(P.cctMin)} depende de cláusula expressa em CCT/ACT registrada no Mediador — verifique se a da categoria prevê esse limite.`,legal:'EC 141 art. 7º; CF art. 7º XXVI'});
   if(P.base==='12x36')
@@ -517,9 +717,11 @@ function validate(){
   const errs=results.filter(r=>r.st==='err').length;
   const warns=results.filter(r=>r.st==='warn').length;
   const v=document.getElementById('verdict');
-  if(errs){ v.className='verdict err'; v.innerHTML=`<b>✗ ESCALA INCONFORME — não pode ser executada</b><br>${errs} violação(ões) legal(is) e ${warns} ressalva(s). Corrija os itens marcados em vermelho abaixo.`; }
-  else if(warns){ v.className='verdict warn'; v.innerHTML=`<b>⚠ EXECUTÁVEL COM RESSALVAS</b><br>Nenhuma violação direta, mas ${warns} ponto(s) exige(m) atenção documental ou operacional.`; }
-  else { v.className='verdict ok'; v.innerHTML=`<b>✓ ESCALA CONFORME — pode ser executada</b><br>Todos os ${results.length} critérios verificados foram atendidos.`; }
+  v.style.display='';
+  const sv=document.getElementById('ss-verdict');
+  if(errs){ v.className='verdict err'; v.innerHTML=`<b>✗ ESCALA INCONFORME — não pode ser executada</b><br>${errs} violação(ões) legal(is) e ${warns} ressalva(s). Corrija os itens em vermelho abaixo.`; sv.className='side-verdict err'; sv.textContent=`✗ INCONFORME (${errs})`; }
+  else if(warns){ v.className='verdict warn'; v.innerHTML=`<b>⚠ EXECUTÁVEL COM RESSALVAS</b><br>Nenhuma violação direta, mas ${warns} ponto(s) exige(m) atenção documental ou operacional.`; sv.className='side-verdict warn'; sv.textContent=`⚠ RESSALVAS (${warns})`; }
+  else { v.className='verdict ok'; v.innerHTML=`<b>✓ ESCALA CONFORME — pode ser executada</b><br>Todos os ${results.length} critérios verificados foram atendidos.`; sv.className='side-verdict ok'; sv.textContent='✓ CONFORME'; }
 
   document.getElementById('stats').innerHTML=`
     <div class="stat"><div class="v">${fmtH(totalClock)}</div><div class="l">Horas-relógio/ciclo</div></div>
@@ -539,8 +741,7 @@ function validate(){
     tr.innerHTML=`<td class="st ${r.st}">${icon}</td><td><b>${r.rule}</b></td><td>${r.msg}</td><td class="legal">${r.legal}</td>`;
     tb.appendChild(tr);
   });
-  document.getElementById('resultado').style.display='';
-  document.getElementById('resultado').scrollIntoView({behavior:'smooth'});
+  goStep(5);
 }
 
 /* init */
