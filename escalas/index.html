@@ -403,6 +403,7 @@
   </div>
   <div class="verdict" id="verdict" style="display:none"></div>
   <div class="stats" id="stats"></div>
+  <div class="callout info" id="payroll" style="display:none"></div>
   <div class="card">
     <h3>📋 Escala em tabela</h3>
     <div id="scaleTable5"></div>
@@ -807,6 +808,9 @@ function validate(){
   else { v.className='verdict ok'; v.innerHTML=`<b>✓ ESCALA CONFORME — pode ser executada</b><br>Todos os ${results.length} critérios verificados foram atendidos.`; sv.className='side-verdict ok'; sv.textContent='✓ CONFORME'; }
 
   document.getElementById('print-date').textContent=new Date().toLocaleString('pt-BR');
+  const pv=document.getElementById('payroll');
+  pv.style.display='';
+  pv.innerHTML=`💰 <b>Leitura para a folha:</b> divisor do salário-hora = <b>${P.fase===42?210:200}h</b> (Decreto 13.173/2026) · sábado não trabalhado por compensação conta como <b>dia útil</b>, não como DSR (Súm. 113 TST) · os 2 repousos semanais são remunerados conjuntamente = 1 dia (Port. 2.041) · reflexo de horas variáveis (extras, noturno, comissões) = soma semanal ÷ 6`;
   const workDays=days.filter(d=>d.type==='work').length;
   document.getElementById('stats').innerHTML=`
     <div class="stat"><div class="v">${workDays}</div><div class="l">Dias trabalhados</div></div>
