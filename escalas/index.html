@@ -557,22 +557,6 @@ function fillWork(indices, eIn, eOut, iv){
   indices.forEach(i=>{ days[i]={type:'work',in:eIn,out:eOut,interval:iv}; });
 }
 const PRESETS = [
-  {name:'CREDERE · horário ANTIGO (44h — reprova)', ds:'Referência do que era praticado: seg–sex 07h–11h + 13h–17h e sábado 07h–11h = 44h/semana com só 1 folga. Desconforme hoje.', exp:'bad', expTxt:'✗ reprovada', bad:true, p:{fase:42,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
-   make(){ resetDays();
-     for(let i=0;i<28;i++){const w=i%7;
-       if(w<5) days[i]={type:'work',in:'07:00',out:'17:00',interval:120};
-       else if(w===5) days[i]={type:'work',in:'07:00',out:'11:00',interval:0};
-     }}},
-  {name:'CREDERE · adaptada transição 42h', ds:'Compensação do sábado distribuída: seg–sex 07h–11h + 13h–17h24 (8h24/dia = 42h), sáb+dom livres. Amparada pelo STF até 15/12/2027.', exp:'ok', expTxt:'✓ conforme', p:{fase:42,base:'stf',setor:'geral',comp:false,insalubre:false,menor:false},
-   make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'07:00','17:24',120); }},
-  {name:'CREDERE · adaptada definitiva 40h', ds:'Seg–sex mantém o horário de hoje (07h–11h + 13h–17h) e o sábado vira folga = 40h/semana. Já serve para a fase final.', exp:'ok', expTxt:'✓ conforme', p:{fase:40,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
-   make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'07:00','17:00',120); }},
-  {name:'CREDERE · 4×8h30 + sex 8h (42h)', ds:'Proposta da empresa: seg–qui 07h–11h + 13h–17h30 (8h30) e sexta 07h–17h (8h) = 42h/semana, sáb+dom livres. Os dias de 8h30 passam do teto do STF — exige CCT/ACT.', exp:'mid', expTxt:'⚠ exige CCT/ACT', p:{fase:42,base:'cct',setor:'geral',comp:false,insalubre:false,menor:false,cct:8.5},
-   make(){ resetDays();
-     for(let i=0;i<28;i++){const w=i%7;
-       if(w<4) days[i]={type:'work',in:'07:00',out:'17:30',interval:120};
-       else if(w===4) days[i]={type:'work',in:'07:00',out:'17:00',interval:120};
-     }}},
   {name:'5×2 · 5×8h (seg–sex)', ds:'Clássico escritório: 8h–17h com 1h de almoço, folga sáb+dom. Já cumpre a fase definitiva.', exp:'ok', expTxt:'✓ conforme', p:{fase:40,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'08:00','17:00',60); }},
   {name:'5×2 · 5×8h24 (transição)', ds:'Usa as 42h completas: 8h–17h24 seg–sex. Baseada na decisão do STF — vale até 15/12/2027.', exp:'ok', expTxt:'✓ conforme (transição)', p:{fase:42,base:'stf',setor:'geral',comp:false,insalubre:false,menor:false},
