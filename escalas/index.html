@@ -155,15 +155,31 @@
 
   .print-header { display:none; }
   @media print {
+    @page { size: A4 landscape; margin: 7mm; }
     .sidebar,.navbtns { display:none!important; }
     .step { display:none!important; }
-    #step5 { display:block!important; }
-    .print-header { display:block!important; background:#0d1b2a; color:#fff; padding:18px 24px; border-radius:8px; margin-bottom:16px; }
-    .print-header h1 { font-size:18px; margin-bottom:4px; }
-    .print-header p { font-size:11px; color:#9fb8cd; }
+    #step5 { display:block!important; zoom:.88; }
+    .print-header { display:block!important; background:#0d1b2a; color:#fff; padding:8px 16px; border-radius:6px; margin-bottom:8px; }
+    .print-header h1 { font-size:14px; margin-bottom:2px; }
+    .print-header p { font-size:9px; color:#9fb8cd; }
     .main { max-width:100%; padding:0; }
     body { display:block; background:#fff; }
     .step-head { display:none; }
+    .verdict { padding:7px 14px; margin-bottom:8px; font-size:11.5px; }
+    .verdict b { font-size:12.5px; }
+    .stats { gap:5px; margin-bottom:8px; }
+    .stat { padding:4px 9px; min-width:0; }
+    .stat .v { font-size:13px; }
+    .stat .l { font-size:8px; }
+    .card { padding:8px 12px; margin-bottom:8px; border-width:1px; }
+    .card h3 { font-size:11px; margin-bottom:4px; }
+    .subt { margin:8px 0 3px; font-size:11px; }
+    table.scale th { padding:3px 2px; font-size:8.5px; }
+    table.scale td { padding:2px; font-size:9.5px; }
+    table.scale td .lg { font-size:8px; }
+    table.rules th { padding:3px 6px; font-size:8.5px; }
+    table.rules td { padding:3px 6px; font-size:9px; }
+    .legal { font-size:8px; }
     .card,.day,table.rules,table.scale { break-inside:avoid; }
   }
   @media (max-width:960px){
