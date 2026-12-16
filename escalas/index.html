@@ -579,12 +579,6 @@ const PRESETS = [
        if(w<4) days[i]={type:'work',in:'07:00',out:'17:30',interval:120};
        else if(w===4) days[i]={type:'work',in:'07:00',out:'17:00',interval:120};
      }}},
-  {name:'CREDERE · 4×8h24 + sex 8h (41h36)', ds:'Mesma ideia sem depender de sindicato: seg–qui 07h–17h24 (8h24, teto STF) e sexta 07h–17h (8h) = 41h36/semana. Sexta sai mais cedo.', exp:'ok', expTxt:'✓ conforme', p:{fase:42,base:'stf',setor:'geral',comp:false,insalubre:false,menor:false},
-   make(){ resetDays();
-     for(let i=0;i<28;i++){const w=i%7;
-       if(w<4) days[i]={type:'work',in:'07:00',out:'17:24',interval:120};
-       else if(w===4) days[i]={type:'work',in:'07:00',out:'17:00',interval:120};
-     }}},
   {name:'5×2 · 5×8h (seg–sex)', ds:'Clássico escritório: 8h–17h com 1h de almoço, folga sáb+dom. Já cumpre a fase definitiva.', exp:'ok', expTxt:'✓ conforme', p:{fase:40,base:'none',setor:'geral',comp:false,insalubre:false,menor:false},
    make(){ fillWork([0,1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,24,25],'08:00','17:00',60); }},
   {name:'5×2 · 5×8h24 (transição)', ds:'Usa as 42h completas: 8h–17h24 seg–sex. Baseada na decisão do STF — vale até 15/12/2027.', exp:'ok', expTxt:'✓ conforme (transição)', p:{fase:42,base:'stf',setor:'geral',comp:false,insalubre:false,menor:false},
