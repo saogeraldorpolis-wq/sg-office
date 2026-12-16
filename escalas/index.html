@@ -525,11 +525,11 @@ function renderGrid(){
     let inner=`<div class="dnum"><span>S${sem}·D${i+1}</span><span>${WEEKDAYS[i%7]}</span></div>`;
     inner+=`<button class="typebtn" onclick="cycle(${i})">${d.type==='work'?'Trabalha':d.type==='rest'?'Repouso':'Feriado'}</button>`;
     if(d.type==='work'){
-      inner+=`<div class="tin"><span>Ent.</span><input type="time" value="${d.in}" onchange="days[${i}].in=this.value;refresh()"></div>`;
-      inner+=`<div class="tin"><span>Saí.</span><input type="time" value="${d.out}" onchange="days[${i}].out=this.value;refresh()"></div>`;
-      inner+=`<div class="tin"><span>Int.</span><input class="n" type="number" min="0" max="240" step="5" value="${d.interval}" onchange="days[${i}].interval=+this.value;refresh()"><span>min</span></div>`;
+      inner+=`<div class="tin"><span>Ent.</span><input type="time" value="${d.in}" oninput="days[${i}].in=this.value;updateCalc(${i})"></div>`;
+      inner+=`<div class="tin"><span>Saí.</span><input type="time" value="${d.out}" oninput="days[${i}].out=this.value;updateCalc(${i})"></div>`;
+      inner+=`<div class="tin"><span>Int.</span><input class="n" type="number" min="0" max="240" step="5" value="${d.interval}" oninput="days[${i}].interval=+this.value;updateCalc(${i})"><span>min</span></div>`;
       const c=dayCalc(d);
-      inner+=`<div class="calc">⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} legal${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}</div>`;
+      inner+=`<div class="calc" id="calc-${i}">⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} legal${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}</div>`;
     }
     card.innerHTML=inner;
     g.appendChild(card);
@@ -560,6 +560,13 @@ function renderScaleTable(elId){
     html+='</tr>';
   }
   el.innerHTML=html+'</table>';
+}
+function updateCalc(i){
+  const el=document.getElementById('calc-'+i);
+  const c=dayCalc(days[i]);
+  if(el&&c) el.innerHTML=`⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} legal${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}`;
+  updateSide();
+  renderScaleTable('scaleTable4');
 }
 function refresh(){ renderGrid(); }
 function clearAll(){ resetDays(); renderGrid(); document.getElementById('verdict').style.display='none'; }
