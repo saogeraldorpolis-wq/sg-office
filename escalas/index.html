@@ -408,7 +408,7 @@
     <div id="scaleTable5"></div>
     <h3 class="subt">Resumo por semana</h3>
     <table class="rules" id="weekTable">
-      <tr><th>Semana</th><th>Dias trab.</th><th>Repousos</th><th>Feriados</th><th>Horas legais</th><th>Noturnas</th><th>Domingo c/ repouso</th></tr>
+      <tr><th>Semana</th><th>Horas legais</th><th>Noturnas</th><th>Domingo c/ repouso</th></tr>
     </table>
   </div>
   <div class="card">
@@ -831,18 +831,18 @@ function validate(){
   /* resumo por semana */
   renderScaleTable('scaleTable5');
   const wt=document.getElementById('weekTable');
-  wt.innerHTML='<tr><th>Semana</th><th>Dias trab.</th><th>Repousos</th><th>Feriados</th><th>Horas legais</th><th>Noturnas</th><th>Domingo c/ repouso</th></tr>';
+  wt.innerHTML='<tr><th>Semana</th><th>Horas legais</th><th>Noturnas</th><th>Domingo c/ repouso</th></tr>';
   weeks.forEach(([a,b],w)=>{
     const ds=days.slice(a,b), cs=calc.slice(a,b);
     const legal=cs.reduce((s,c)=>s+(c?c.legal:0),0);
     const night=cs.reduce((s,c)=>s+(c?c.nightWork:0),0);
     const overW=legal>LIM;
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td><b>S${w+1}</b></td><td>${ds.filter(d=>d.type==='work').length}</td><td>${ds.filter(d=>d.type==='rest').length}</td><td>${ds.filter(d=>d.type==='feriado').length}</td><td class="st ${overW?'err':'ok'}">${fmtH(legal)}${overW?' ⚠':''}</td><td>${night?fmtH(night):'—'}</td><td>${ds[6].type==='rest'?'✓':'—'}</td>`;
+    tr.innerHTML=`<td><b>S${w+1}</b></td><td class="st ${overW?'err':'ok'}">${fmtH(legal)}${overW?' ⚠':''}</td><td>${night?fmtH(night):'—'}</td><td>${ds[6].type==='rest'?'✓':'—'}</td>`;
     wt.appendChild(tr);
   });
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td><b>Ciclo</b></td><td><b>${days.filter(d=>d.type==='work').length}</b></td><td><b>${totalRests}</b></td><td><b>${feriados}</b></td><td><b>${fmtH(totalLegal)}</b> (média ${fmtH(avgLegal)})</td><td><b>${totalNight?fmtH(totalNight):'—'}</b></td><td><b>${sunRests.length}</b></td>`;
+  tr.innerHTML=`<td><b>Ciclo</b></td><td><b>${fmtH(totalLegal)}</b> (média ${fmtH(avgLegal)})</td><td><b>${totalNight?fmtH(totalNight):'—'}</b></td><td><b>${sunRests.length}</b></td>`;
   wt.appendChild(tr);
 
   goStep(5);
