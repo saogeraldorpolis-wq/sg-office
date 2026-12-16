@@ -2,12 +2,13 @@
  * Network-first no shell; NUNCA intercepta chamadas ao Supabase
  * (auth/rest/realtime passam direto, sem cache).
  */
-const CACHE = 'sgo-mob-v41';
+const CACHE = 'sgo-mob-v42';
 const SHELL = [
     './',
     './index.html',
     './style.css',
     './app.js',
+    './rtc.js',
     './config.js',
     './manifest.webmanifest',
     './icons/icon.svg',

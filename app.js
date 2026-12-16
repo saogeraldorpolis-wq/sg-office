@@ -7,7 +7,7 @@
  * ========================================================= */
 'use strict';
 
-const VERSAO = '1.3.23';
+const VERSAO = '1.4.0';
 const SUPA = (window.SGO_CFG?.SUPABASE_URL || '').replace(/\/$/, '');
 const AKEY = window.SGO_CFG?.SUPABASE_KEY || '';
 const K_SESS = 'sgo_mob_sess';      // {access_token, refresh_token, usuario, user_id}
@@ -350,6 +350,9 @@ const M = window.M = {
             <button class="menu-item" onclick="M.toggleBio()"><i class="fa-solid fa-fingerprint"></i>
             ${bio ? 'Desativar digital/FaceID' : 'Ativar digital/FaceID'}<small>${bio ? 'ativado' : ''}</small></button>` : ''}
         </div>
+        <div class="menu-sec"><div class="menu-sec-titulo">FERRAMENTAS</div>
+            <button class="menu-item" onclick="M.toggleMenu(false);M.aba('rtc')">
+            <i class="fa-solid fa-percent"></i>Calculadora CBS/IBS<small>Reforma Tributária · LC 214/2025</small></button></div>
         <div class="menu-sec"><div class="menu-sec-titulo">SISTEMA</div>
             <button class="menu-item" onclick="M.atualizarApp()"><i class="fa-solid fa-rotate"></i>Atualizar aplicativo</button>
             <button class="menu-item" onclick="M.copiarDev()"><i class="fa-solid fa-mobile-screen"></i>ID do aparelho<small>${DEV_ID.slice(0, 8)}…</small></button>
@@ -525,7 +528,8 @@ const M = window.M = {
             b.classList.toggle('ativo', b.dataset.aba === nome));
         const titulos = { inicio: 'Panorama', obrig: 'Obrigações',
                           situacao: 'Situação fiscal', prazos: 'Prazos e documentos',
-                          empresas: 'Empresas', perfil: 'Perfil' };
+                          empresas: 'Empresas', perfil: 'Perfil',
+                          rtc: 'Calculadora RTC' };
         $('#topo-titulo').textContent = titulos[nome] || 'SG Office';
         M.render();
         $('#conteudo').scrollTop = 0;
@@ -535,7 +539,8 @@ const M = window.M = {
         M.badges();
         const map = { inicio: R.inicio, empresas: R.empresas, prazos: R.prazos,
                       obrig: R.obrigacoes, situacao: R.situacao,
-                      tarefas: R.tarefas, perfil: R.perfil };
+                      tarefas: R.tarefas, perfil: R.perfil,
+                      rtc: () => window.RTC ? RTC.render() : '<div class="card">Calculadora indisponível.</div>' };
         $('#conteudo').innerHTML = M._emp ? R.empresaDetalhe(M._emp) : (map[M._aba] || R.inicio)();
         initBiCharts();
         statTicker();
