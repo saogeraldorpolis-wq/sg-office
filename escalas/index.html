@@ -383,7 +383,7 @@
       <span><span class="sw" style="background:#14679e"></span>Trabalha</span>
       <span><span class="sw" style="background:#2e9e5b"></span>Repouso (24h)</span>
       <span><span class="sw" style="background:#e8a33d"></span>Feriado (não conta como repouso)</span>
-      <span>🌙 = horas noturnas no dia · ⏱ = efetivo relógio vs. legal</span>
+      <span>🌙 = horas noturnas no dia · ⏱ = relógio vs. computadas p/ jornada</span>
     </div>
     <div class="grid-head">
       <div>Segunda</div><div>Terça</div><div>Quarta</div><div>Quinta</div><div>Sexta</div><div>Sábado</div><div class="sun">Domingo</div>
@@ -529,7 +529,7 @@ function renderGrid(){
       inner+=`<div class="tin"><span>Saí.</span><input type="time" value="${d.out}" oninput="days[${i}].out=this.value;updateCalc(${i})"></div>`;
       inner+=`<div class="tin"><span>Int.</span><input class="n" type="number" min="0" max="240" step="5" value="${d.interval}" oninput="days[${i}].interval=+this.value;updateCalc(${i})"><span>min</span></div>`;
       const c=dayCalc(d);
-      inner+=`<div class="calc" id="calc-${i}">⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} legal${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}</div>`;
+      inner+=`<div class="calc" id="calc-${i}">⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} computadas${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}</div>`;
     }
     card.innerHTML=inner;
     g.appendChild(card);
@@ -553,7 +553,7 @@ function renderScaleTable(elId){
       const i=w*7+k, d=days[i];
       if(d.type==='work'){
         const c=dayCalc(d);
-        html+=`<td class="w">${d.in}–${d.out}<span class="lg">${fmtH(c.legal)} legal${c.nightWork>0?' 🌙':''}${c.e>1440?' +1d':''}</span></td>`;
+        html+=`<td class="w">${d.in}–${d.out}<span class="lg">${fmtH(c.legal)} comput.${c.nightWork>0?' 🌙':''}${c.e>1440?' +1d':''}</span></td>`;
       } else if(d.type==='rest') html+='<td class="r">Repouso</td>';
       else html+='<td class="f">Feriado</td>';
     }
@@ -564,7 +564,7 @@ function renderScaleTable(elId){
 function updateCalc(i){
   const el=document.getElementById('calc-'+i);
   const c=dayCalc(days[i]);
-  if(el&&c) el.innerHTML=`⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} legal${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}`;
+  if(el&&c) el.innerHTML=`⏱ ${fmtH(c.clock)} relógio · ${fmtH(c.legal)} computadas${c.nightWork>0?`<br>🌙 ${fmtH(c.nightWork)} noturno`:''}${c.e>1440?'<br>↳ termina no dia seguinte':''}`;
   updateSide();
   renderScaleTable('scaleTable4');
 }
