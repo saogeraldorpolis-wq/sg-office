@@ -85,29 +85,30 @@ const tot = (a, b) => ({ funcs: new Set([...(a?.funcs || []), ...(b?.funcs || []
 function tabela(compMap) {
     const meses = [...compMap.keys()].sort((a, b) => mesKey(a) - mesKey(b));
     const pl = PL.ativo && PL.valor > 0 ? PL.valor : 0;
-    const colPL = pl ? '<th class="n pl">Pró-labore</th>' : '';
-    let T = { funcs: new Set(), base: 0, fgts: 0, b13: 0, f13: 0 }, totPL = 0;
+    const inss = pl * 0.11;
+    const colPL = pl ? '<th class="n pl">Pró-labore</th><th class="n pl">INSS 11%</th>' : '';
+    let T = { funcs: new Set(), base: 0, fgts: 0, b13: 0, f13: 0 }, totPL = 0, totINSS = 0;
     const linhasHtml = meses.map(m => {
         const c = compMap.get(m); T = tot(T, c);
         const base = c.base + c.b13, fgts = c.fgts + c.f13;
-        totPL += pl;
+        totPL += pl; totINSS += inss;
         const tem13 = (c.b13 || c.f13) ? ' <span class="tag13">c/ 13º</span>' : '';
         return `<tr><td><b>${esc(m)}</b>${tem13}</td><td class="n">${c.funcs.size || '—'}</td>
-            <td class="n">${fmt(base)}</td>${pl ? `<td class="n pl">${fmt(pl)}</td>` : ''}
+            <td class="n">${fmt(base)}</td>${pl ? `<td class="n pl">${fmt(pl)}</td><td class="n pl">${fmt(inss)}</td>` : ''}
             <td class="n">${fmt(fgts)}</td>
-            <td class="n"><b>${fmt(base + fgts + pl)}</b></td></tr>`;
+            <td class="n"><b>${fmt(base + fgts + pl + inss)}</b></td></tr>`;
     }).join('');
-    const custoGeral = T.base + T.fgts + T.b13 + T.f13 + totPL;
+    const custoGeral = T.base + T.fgts + T.b13 + T.f13 + totPL + totINSS;
     return `<table><thead><tr><th>Competência</th><th class="n">Funcionários</th>
         <th class="n">Remuneração</th>${colPL}<th class="n">FGTS</th><th class="n">Custo total</th></tr></thead>
         <tbody>${linhasHtml}
         <tr class="tot"><td>TOTAL</td><td class="n">${T.funcs.size}</td>
-            <td class="n">${fmt(T.base + T.b13)}</td>${pl ? `<td class="n pl">${fmt(totPL)}</td>` : ''}
+            <td class="n">${fmt(T.base + T.b13)}</td>${pl ? `<td class="n pl">${fmt(totPL)}</td><td class="n pl">${fmt(totINSS)}</td>` : ''}
             <td class="n">${fmt(T.fgts + T.f13)}</td>
             <td class="n">${fmt(custoGeral)}</td></tr></tbody></table>
         <p class="mut" style="margin-top:.5rem">Meses marcados <span class="tag13">c/ 13º</span> já incluem as parcelas de 13º salário somadas na competência.
-        "Remuneração" = base de cálculo do FGTS (tributável). Custo = remuneração + FGTS${pl ? ' + pró-labore' : ''}.
-        ${pl ? `Pró-labore de ${fmt(pl)}/mês somado a cada competência listada (sem FGTS sobre pró-labore).` : ''}</p>`;
+        "Remuneração" = base de cálculo do FGTS (tributável). Custo = remuneração + FGTS${pl ? ' + pró-labore + INSS' : ''}.
+        ${pl ? `Pró-labore de ${fmt(pl)}/mês somado a cada competência, mais INSS de 11% (${fmt(inss)}/mês). Sem FGTS sobre pró-labore.` : ''}</p>`;
 }
 
 function render() {
@@ -199,8 +200,9 @@ plInp.oninput = () => {
 
 function csvTudo() {
     const pl = PL.ativo && PL.valor > 0 ? PL.valor : 0;
-    const linhas = [['empresa','filial','competencia','funcionarios','remuneracao','pro_labore','fgts','custo_total','rem13','fgts13']];
-    for (const a of ARQ) for (const [m, c] of a.comps) linhas.push([a.empresa || a.arquivo, a.filial ? 'sim' : 'nao', m, c.funcs.size, c.base.toFixed(2), pl.toFixed(2), c.fgts.toFixed(2), (c.base+c.fgts+c.b13+c.f13+pl).toFixed(2), c.b13.toFixed(2), c.f13.toFixed(2)]);
+    const inss = pl * 0.11;
+    const linhas = [['empresa','filial','competencia','funcionarios','remuneracao','pro_labore','inss_prolabore','fgts','custo_total','rem13','fgts13']];
+    for (const a of ARQ) for (const [m, c] of a.comps) linhas.push([a.empresa || a.arquivo, a.filial ? 'sim' : 'nao', m, c.funcs.size, c.base.toFixed(2), pl.toFixed(2), inss.toFixed(2), c.fgts.toFixed(2), (c.base+c.fgts+c.b13+c.f13+pl+inss).toFixed(2), c.b13.toFixed(2), c.f13.toFixed(2)]);
     const blob = new Blob(['﻿' + linhas.map(r => r.join(';')).join('\n')], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'sg-folha-consolidado.csv'; a.click();
