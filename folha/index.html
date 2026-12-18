@@ -46,6 +46,14 @@ tr.tot td{font-weight:700;background:#f4f1e8;color:var(--navy)}
 .kpi b{display:block;font-size:1.15rem;color:var(--navy);font-variant-numeric:tabular-nums}
 .kpi span{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .hid{display:none}
+.chk{display:flex;align-items:flex-start;gap:.6rem;margin-top:1rem;cursor:pointer;font-size:.88rem}
+.chk input{margin-top:.2rem;accent-color:var(--ouro);width:16px;height:16px}
+.drop-filial{border-style:solid;border-color:#d8c98a;background:#fdf9ec;margin-top:.5rem;padding:1.4rem 1.2rem}
+.drop-filial .ico{font-size:1.7rem}
+#pl-wrap{display:flex;align-items:center;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+#pl-valor{border:1px solid var(--borda);border-radius:8px;padding:.5rem .7rem;font:600 .95rem 'Segoe UI';width:140px;text-align:right}
+#pl-valor:focus{outline:none;border-color:var(--ouro);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+td.pl,th.pl{background:#fdf9ec}
 .empresa-t{font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:.3rem}
 footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.2rem}
 #print-header{display:none}
@@ -83,10 +91,27 @@ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.2rem}
         Pode ser extenso; a consolidação por competência é automática.</p>
         <div class="drop" id="drop">
             <div class="ico">📄</div>
-            <b id="drop-txt">Arraste o PDF aqui ou clique para escolher</b>
-            <small>Você pode adicionar vários arquivos (empresas/competências diferentes)</small>
+            <b id="drop-txt">Arraste o PDF da <u>matriz</u> aqui ou clique para escolher</b>
+            <small>Relação de contribuição de FGTS (Mastermaq ou similar)</small>
         </div>
         <input type="file" id="file" accept="application/pdf,.pdf" multiple style="display:none">
+
+        <label class="chk"><input type="checkbox" id="chk-filial">
+            <span><b>Vai adicionar filial?</b> <small class="mut">marque para importar o PDF da filial — os valores são unificados por competência</small></span></label>
+        <div class="drop drop-filial hid" id="drop2">
+            <div class="ico">🏬</div>
+            <b>Arraste o PDF da <u>filial</u> aqui ou clique para escolher</b>
+            <small>Pode adicionar mais de uma filial — tudo consolida junto</small>
+        </div>
+        <input type="file" id="file2" accept="application/pdf,.pdf" multiple style="display:none">
+
+        <label class="chk"><input type="checkbox" id="chk-pl">
+            <span><b>Cadastrar pró-labore?</b> <small class="mut">valor fixo mensal — soma na remuneração de cada competência</small></span></label>
+        <div id="pl-wrap" class="hid">
+            <span class="mut">Valor mensal R$</span>
+            <input type="text" id="pl-valor" inputmode="decimal" placeholder="0,00" maxlength="12">
+            <span class="tag" id="pl-tag">some nas competências</span>
+        </div>
         <div class="acoes no-print">
             <button class="btn btn-ouro" id="btn-csv" disabled>⬇ CSV</button>
             <button class="btn btn-sec" id="btn-print" disabled>🖨 Imprimir / PDF</button>
@@ -102,6 +127,6 @@ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.2rem}
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
     'pdf.worker.min.js';
 </script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
