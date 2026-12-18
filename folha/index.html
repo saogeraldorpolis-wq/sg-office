@@ -106,11 +106,11 @@ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.2rem}
         <input type="file" id="file2" accept="application/pdf,.pdf" multiple style="display:none">
 
         <label class="chk"><input type="checkbox" id="chk-pl">
-            <span><b>Cadastrar pró-labore?</b> <small class="mut">valor fixo mensal — soma na remuneração de cada competência</small></span></label>
+            <span><b>Cadastrar pró-labore?</b> <small class="mut">valor fixo mensal — soma na remuneração de cada competência + INSS 11% automático</small></span></label>
         <div id="pl-wrap" class="hid">
             <span class="mut">Valor mensal R$</span>
             <input type="text" id="pl-valor" inputmode="decimal" placeholder="0,00" maxlength="12">
-            <span class="tag" id="pl-tag">some nas competências</span>
+            <span class="tag" id="pl-tag">+ 11% INSS automático</span>
         </div>
         <div class="acoes no-print">
             <button class="btn btn-ouro" id="btn-csv" disabled>⬇ CSV</button>
@@ -127,6 +127,6 @@ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.2rem}
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
     'pdf.worker.min.js';
 </script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
