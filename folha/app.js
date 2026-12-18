@@ -1,6 +1,8 @@
 /* SG Folha — consolida PDF de relação de FGTS por competência, no navegador. */
 const $ = s => document.querySelector(s);
-const ARQ = []; // {empresa, comps: Map, linhas}
+const ARQ = []; // {empresa, comps: Map, linhas, filial}
+const PL = { valor: +localStorage.getItem('sgf_pl_valor') || 0,
+             ativo: localStorage.getItem('sgf_pl_ativo') === '1' };
 
 const num = s => parseFloat(String(s).replace(/\./g, '').replace(',', '.')) || 0;
 const fmt = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -71,7 +73,8 @@ async function processar(file) {
     const linhas = await linhasDoPdf(pdf);
     const { comps, lidas } = parseArquivo(linhas);
     if (!lidas) throw new Error('Nenhuma linha de FGTS reconhecida — confira se o PDF é a "Relação de Contribuição de FGTS".');
-    return { empresa: empresaDoDoc(linhas), comps, lidas, arquivo: file.name };
+    return { empresa: empresaDoDoc(linhas), comps, lidas,
+             arquivo: file.name, filial: file._filial === true };
 }
 
 /* ---------------- render ---------------- */
@@ -81,24 +84,30 @@ const tot = (a, b) => ({ funcs: new Set([...(a?.funcs || []), ...(b?.funcs || []
 
 function tabela(compMap) {
     const meses = [...compMap.keys()].sort((a, b) => mesKey(a) - mesKey(b));
-    let T = { funcs: new Set(), base: 0, fgts: 0, b13: 0, f13: 0 };
+    const pl = PL.ativo && PL.valor > 0 ? PL.valor : 0;
+    const colPL = pl ? '<th class="n pl">Pró-labore</th>' : '';
+    let T = { funcs: new Set(), base: 0, fgts: 0, b13: 0, f13: 0 }, totPL = 0;
     const linhasHtml = meses.map(m => {
         const c = compMap.get(m); T = tot(T, c);
         const base = c.base + c.b13, fgts = c.fgts + c.f13;
+        totPL += pl;
         const tem13 = (c.b13 || c.f13) ? ' <span class="tag13">c/ 13º</span>' : '';
         return `<tr><td><b>${esc(m)}</b>${tem13}</td><td class="n">${c.funcs.size || '—'}</td>
-            <td class="n">${fmt(base)}</td><td class="n">${fmt(fgts)}</td>
-            <td class="n"><b>${fmt(base + fgts)}</b></td></tr>`;
+            <td class="n">${fmt(base)}</td>${pl ? `<td class="n pl">${fmt(pl)}</td>` : ''}
+            <td class="n">${fmt(fgts)}</td>
+            <td class="n"><b>${fmt(base + fgts + pl)}</b></td></tr>`;
     }).join('');
-    const custoGeral = T.base + T.fgts + T.b13 + T.f13;
+    const custoGeral = T.base + T.fgts + T.b13 + T.f13 + totPL;
     return `<table><thead><tr><th>Competência</th><th class="n">Funcionários</th>
-        <th class="n">Remuneração</th><th class="n">FGTS</th><th class="n">Custo total</th></tr></thead>
+        <th class="n">Remuneração</th>${colPL}<th class="n">FGTS</th><th class="n">Custo total</th></tr></thead>
         <tbody>${linhasHtml}
         <tr class="tot"><td>TOTAL</td><td class="n">${T.funcs.size}</td>
-            <td class="n">${fmt(T.base + T.b13)}</td><td class="n">${fmt(T.fgts + T.f13)}</td>
+            <td class="n">${fmt(T.base + T.b13)}</td>${pl ? `<td class="n pl">${fmt(totPL)}</td>` : ''}
+            <td class="n">${fmt(T.fgts + T.f13)}</td>
             <td class="n">${fmt(custoGeral)}</td></tr></tbody></table>
         <p class="mut" style="margin-top:.5rem">Meses marcados <span class="tag13">c/ 13º</span> já incluem as parcelas de 13º salário somadas na competência.
-        "Remuneração" = base de cálculo do FGTS (tributável). Custo = remuneração + FGTS.</p>`;
+        "Remuneração" = base de cálculo do FGTS (tributável). Custo = remuneração + FGTS${pl ? ' + pró-labore' : ''}.
+        ${pl ? `Pró-labore de ${fmt(pl)}/mês somado a cada competência listada (sem FGTS sobre pró-labore).` : ''}</p>`;
 }
 
 function render() {
@@ -125,7 +134,7 @@ function render() {
     }
     for (const a of ARQ) {
         el.insertAdjacentHTML('beforeend', `<div class="card">
-            <div class="empresa-t">${esc(a.empresa || a.arquivo)}</div>
+            <div class="empresa-t">${esc(a.empresa || a.arquivo)} ${a.filial ? '<span class="tag">filial</span>' : '<span class="tag">matriz</span>'}</div>
             <div class="sub">${a.lidas} linha(s) lida(s) · ${a.comps.size} competência(s) · ${esc(a.arquivo)}</div>
             ${tabela(a.comps)}</div>`);
     }
@@ -155,9 +164,43 @@ drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); processarLista([...e.dataTransfer.files].filter(f => /\.pdf$/i.test(f.name))); };
 
+/* segundo drop — filial (liberado pelo checkbox); arquivos unificam no consolidado */
+const drop2 = $('#drop2'), inp2 = $('#file2'), chkFilial = $('#chk-filial');
+chkFilial.checked = ARQ.some(a => a.filial);
+$('#chk-filial').onchange = () => {
+    drop2.classList.toggle('hid', !chkFilial.checked);
+    if (chkFilial.checked) inp2.click();
+};
+drop2.onclick = () => inp2.click();
+const marcaFilial = fs => fs.forEach(f => f._filial = true) || fs;
+inp2.onchange = () => { processarLista(marcaFilial([...inp2.files])); inp2.value = ''; };
+drop2.ondragover = e => { e.preventDefault(); drop2.classList.add('over'); };
+drop2.ondragleave = () => drop2.classList.remove('over');
+drop2.ondrop = e => { e.preventDefault(); drop2.classList.remove('over');
+    processarLista(marcaFilial([...e.dataTransfer.files].filter(f => /\.pdf$/i.test(f.name)))); };
+
+/* pró-labore — valor fixo mensal somado à remuneração de cada competência */
+const chkPL = $('#chk-pl'), plWrap = $('#pl-wrap'), plInp = $('#pl-valor');
+chkPL.checked = PL.ativo;
+plInp.value = PL.valor ? fmt(PL.valor) : '';
+plWrap.classList.toggle('hid', !PL.ativo);
+chkPL.onchange = () => {
+    PL.ativo = chkPL.checked;
+    localStorage.setItem('sgf_pl_ativo', PL.ativo ? '1' : '0');
+    plWrap.classList.toggle('hid', !PL.ativo);
+    if (PL.ativo) plInp.focus();
+    render();
+};
+plInp.oninput = () => {
+    PL.valor = num(plInp.value);
+    localStorage.setItem('sgf_pl_valor', String(PL.valor));
+    render();
+};
+
 function csvTudo() {
-    const linhas = [['competencia','funcionarios','remuneracao','fgts','custo_total','rem13','fgts13']];
-    for (const a of ARQ) for (const [m, c] of a.comps) linhas.push([m, c.funcs.size, c.base.toFixed(2), c.fgts.toFixed(2), (c.base+c.fgts+c.b13+c.f13).toFixed(2), c.b13.toFixed(2), c.f13.toFixed(2)]);
+    const pl = PL.ativo && PL.valor > 0 ? PL.valor : 0;
+    const linhas = [['empresa','filial','competencia','funcionarios','remuneracao','pro_labore','fgts','custo_total','rem13','fgts13']];
+    for (const a of ARQ) for (const [m, c] of a.comps) linhas.push([a.empresa || a.arquivo, a.filial ? 'sim' : 'nao', m, c.funcs.size, c.base.toFixed(2), pl.toFixed(2), c.fgts.toFixed(2), (c.base+c.fgts+c.b13+c.f13+pl).toFixed(2), c.b13.toFixed(2), c.f13.toFixed(2)]);
     const blob = new Blob(['﻿' + linhas.map(r => r.join(';')).join('\n')], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'sg-folha-consolidado.csv'; a.click();
